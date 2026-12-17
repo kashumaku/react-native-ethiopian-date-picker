@@ -16,6 +16,10 @@ export interface CalendarDayProps {
   isToday: boolean;
   isDisabled: boolean;
   rangePosition?: DayRangePosition;
+  /** Small label under the day number: the same day in the other calendar (e.g. "8" or "Tah 1"). */
+  secondaryLabel?: string;
+  /** Spoken description of the same day in the other calendar, appended to the label. */
+  secondaryAccessibilityLabel?: string;
   onSelect: (day: number) => void;
   locale: EthiopianLocale;
   theme: ResolvedTheme;
@@ -32,6 +36,8 @@ export const CalendarDay: React.FC<CalendarDayProps> = React.memo(
     isToday,
     isDisabled,
     rangePosition = "none",
+    secondaryLabel,
+    secondaryAccessibilityLabel,
     onSelect,
     locale,
     theme,
@@ -41,73 +47,45 @@ export const CalendarDay: React.FC<CalendarDayProps> = React.memo(
       return <View style={styles.dayCellWrapper} />;
     }
 
-    const monthName = calendarSystem === "ethiopian"
-      ? getEthiopianMonthName(month, locale)
-      : getLocalization(locale).gregorianMonths[month - 1] ?? "";
-    const accessibilityLabel = `${dayNumber} ${monthName} ${year}${isToday ? ", Today" : ""}`;
+    const monthName =
+      calendarSystem === "ethiopian"
+        ? getEthiopianMonthName(month, locale)
+        : (getLocalization(locale).gregorianMonths[month - 1] ?? "");
+    const accessibilityLabel =
+      `${dayNumber} ${monthName} ${year}` +
+      (secondaryAccessibilityLabel ? `, ${secondaryAccessibilityLabel}` : "") +
+      (isToday ? `, ${getLocalization(locale).today}` : "");
 
     const isRangeStart = rangePosition === "start";
     const isRangeEnd = rangePosition === "end";
     const isInRange = rangePosition === "in-range";
-    const isRangeEndpoint = isRangeStart || isRangeEnd || rangePosition === "single";
+    const isEndpoint = isRangeStart || isRangeEnd || rangePosition === "single";
+    const isFilled = isSelected || isEndpoint;
 
-    const buttonStyle = [
-      styles.dayButton,
-      isSelected && { backgroundColor: theme.selectedDayBackgroundColor },
-      isRangeEndpoint && { backgroundColor: theme.rangeStartEndBackgroundColor },
-      isInRange && { backgroundColor: "transparent" },
-      isToday && !isSelected && !isRangeEndpoint && [
-        styles.todayDayButton,
-        { borderColor: theme.todayBorderColor },
-      ],
-      isDisabled && { backgroundColor: theme.disabledBackgroundColor },
-    ];
-
-    const textStyle = [
-      styles.dayText,
-      { color: theme.textColor },
-      isSelected && [
-        styles.selectedDayText,
-        { color: theme.selectedDayTextColor },
-      ],
-      isRangeEndpoint && [
-        styles.selectedDayText,
-        { color: theme.rangeStartEndTextColor },
-      ],
-      isInRange && [
-        styles.selectedDayText,
-        { color: theme.rangeTextColor },
-      ],
-      isToday && !isSelected && !isRangeEndpoint && [
-        styles.todayDayText,
-        { color: theme.todayTextColor },
-      ],
-      isDisabled && { color: theme.disabledTextColor },
-    ];
+    const primaryColor = isDisabled
+      ? theme.disabledTextColor
+      : isEndpoint
+        ? theme.rangeStartEndTextColor
+        : isSelected
+          ? theme.selectedDayTextColor
+          : isInRange
+            ? theme.rangeTextColor
+            : isToday
+              ? theme.todayTextColor
+              : theme.textColor;
+    const secondaryColor = isFilled && !isDisabled ? primaryColor : theme.mutedTextColor;
 
     return (
       <View style={styles.dayCellWrapper}>
-        {/* Background Range Connectors */}
-        {isRangeStart && (
+        {/* Continuous band behind a selected range */}
+        {(isRangeStart || isRangeEnd || isInRange) && (
           <View
             style={[
-              styles.rangeBackgroundStart,
-              { backgroundColor: theme.rangeBackgroundColor },
-            ]}
-          />
-        )}
-        {isRangeEnd && (
-          <View
-            style={[
-              styles.rangeBackgroundEnd,
-              { backgroundColor: theme.rangeBackgroundColor },
-            ]}
-          />
-        )}
-        {isInRange && (
-          <View
-            style={[
-              styles.rangeBackgroundMiddle,
+              isRangeStart
+                ? styles.rangeBackgroundStart
+                : isRangeEnd
+                  ? styles.rangeBackgroundEnd
+                  : styles.rangeBackgroundMiddle,
               { backgroundColor: theme.rangeBackgroundColor },
             ]}
           />
@@ -117,17 +95,43 @@ export const CalendarDay: React.FC<CalendarDayProps> = React.memo(
           testID={testID ? `${testID}-day-${dayNumber}` : undefined}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
-          accessibilityState={{ selected: isSelected || isRangeEndpoint, disabled: isDisabled }}
+          accessibilityState={{ selected: isFilled, disabled: isDisabled }}
           disabled={isDisabled}
           onPress={() => onSelect(dayNumber)}
-          style={buttonStyle}
-          android_ripple={{
-            color: "rgba(0, 0, 0, 0.12)",
-            borderless: true,
-            radius: 20,
-          }}
+          style={({ pressed }) => [
+            styles.dayButton,
+            secondaryLabel !== undefined && styles.dayButtonWithSecondary,
+            isFilled && {
+              backgroundColor: isEndpoint
+                ? theme.rangeStartEndBackgroundColor
+                : theme.selectedDayBackgroundColor,
+            },
+            !isFilled && pressed && { backgroundColor: theme.surfaceColor },
+            isToday &&
+              !isFilled && [styles.todayDayButton, { borderColor: theme.todayBorderColor }],
+            isDisabled && { backgroundColor: theme.disabledBackgroundColor },
+          ]}
         >
-          <Text style={textStyle}>{dayNumber}</Text>
+          <Text
+            style={[
+              styles.dayText,
+              { color: primaryColor },
+              (isFilled || isToday) && styles.dayTextStrong,
+            ]}
+          >
+            {dayNumber}
+          </Text>
+          {secondaryLabel !== undefined && (
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.daySecondaryText,
+                { color: secondaryColor, opacity: isFilled && !isDisabled ? 0.85 : 1 },
+              ]}
+            >
+              {secondaryLabel}
+            </Text>
+          )}
         </Pressable>
       </View>
     );

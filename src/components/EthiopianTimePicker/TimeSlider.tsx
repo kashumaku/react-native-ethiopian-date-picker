@@ -7,6 +7,7 @@ import {
   type LayoutChangeEvent,
 } from "react-native";
 import type { ResolvedTheme } from "../EthiopianDatePicker/styles";
+import { typography } from "../typography";
 
 export interface TimeSliderProps {
   /** Current value (min..max). */
@@ -185,11 +186,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   tickLabel: {
+    ...typography.caption,
     position: "absolute",
     width: 40,
     textAlign: "center",
-    fontSize: 11,
-    fontWeight: "600",
     fontVariant: ["tabular-nums"],
   },
 });

@@ -3,11 +3,9 @@ import { View } from "react-native";
 import { getEthiopianMonthGrid } from "../../calendar/calendarGrid";
 import { createGregorianDate, getGregorianMonthGrid } from "../../calendar/gregorian";
 import { toGregorian } from "../../conversion/ethiopianToGregorian";
-import {
-  isSameGregorianDay,
-  isBetweenGregorianDays,
-} from "../../conversion/comparison";
+import { isSameGregorianDay, isBetweenGregorianDays } from "../../conversion/comparison";
 import { CalendarDay, type DayRangePosition } from "./CalendarDay";
+import { getCalendarDateParts, otherCalendar } from "./dateLabels";
 import { styles, type ResolvedTheme } from "./styles";
 import type { CalendarType, EthiopianLocale, EthiopianDateRange } from "../../types";
 
@@ -20,6 +18,10 @@ export interface CalendarGridProps {
   selectedRange?: EthiopianDateRange | null;
   onSelectDay: (day: number) => void;
   isDayDisabled: (year: number, month: number, day: number) => boolean;
+  /** Show the same day in the other calendar under each day number (default false). */
+  showSecondaryDates?: boolean;
+  /** Locale for Ethiopian labels in the secondary dates (defaults to `locale`). */
+  secondaryLocale?: EthiopianLocale;
   locale: EthiopianLocale;
   theme: ResolvedTheme;
   testID?: string;
@@ -35,12 +37,19 @@ export const CalendarGrid: React.FC<CalendarGridProps> = React.memo(
     selectedRange,
     onSelectDay,
     isDayDisabled,
+    showSecondaryDates = false,
+    secondaryLocale,
     locale,
     theme,
     testID,
   }) => {
+    const secondaryCalendar = otherCalendar(calendarSystem);
+    const labelLocale = secondaryLocale ?? locale;
     const gridDays = useMemo(
-      () => calendarSystem === "ethiopian" ? getEthiopianMonthGrid(year, month) : getGregorianMonthGrid(year, month),
+      () =>
+        calendarSystem === "ethiopian"
+          ? getEthiopianMonthGrid(year, month)
+          : getGregorianMonthGrid(year, month),
       [calendarSystem, year, month],
     );
 
@@ -57,7 +66,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = React.memo(
     }, [gridDays]);
 
     const validSelectedDate = useMemo(
-      () => selectedDate && !isNaN(selectedDate.getTime()) ? selectedDate : null,
+      () => (selectedDate && !isNaN(selectedDate.getTime()) ? selectedDate : null),
       [selectedDate],
     );
     const today = useMemo(() => new Date(), []);
@@ -88,11 +97,22 @@ export const CalendarGrid: React.FC<CalendarGridProps> = React.memo(
                 );
               }
 
-              const cellDate = calendarSystem === "ethiopian"
-                ? toGregorian({ year, month, day: dayNumber })
-                : createGregorianDate(year, month, dayNumber);
+              const cellDate =
+                calendarSystem === "ethiopian"
+                  ? toGregorian({ year, month, day: dayNumber })
+                  : createGregorianDate(year, month, dayNumber);
               const isTodayCell = isSameGregorianDay(today, cellDate);
               const isDisabled = isDayDisabled(year, month, dayNumber);
+
+              // The same day in the other calendar. Always spoken by screen readers (no space cost);
+              // drawn under the day number only when showSecondaryDates is on.
+              const other = getCalendarDateParts(cellDate, secondaryCalendar, labelLocale);
+              const secondaryAccessibilityLabel = `${other.day} ${other.monthName} ${other.year}`;
+              const secondaryLabel = showSecondaryDates
+                ? other.day === 1
+                  ? `${other.shortMonthName} 1`
+                  : String(other.day)
+                : undefined;
 
               let isSelected = false;
               let rangePosition: DayRangePosition = "none";
@@ -122,7 +142,9 @@ export const CalendarGrid: React.FC<CalendarGridProps> = React.memo(
                   }
                 }
               } else {
-                isSelected = validSelectedDate ? isSameGregorianDay(validSelectedDate, cellDate) : false;
+                isSelected = validSelectedDate
+                  ? isSameGregorianDay(validSelectedDate, cellDate)
+                  : false;
               }
 
               return (
@@ -136,6 +158,8 @@ export const CalendarGrid: React.FC<CalendarGridProps> = React.memo(
                   isToday={isTodayCell}
                   isDisabled={isDisabled}
                   rangePosition={rangePosition}
+                  secondaryLabel={secondaryLabel}
+                  secondaryAccessibilityLabel={secondaryAccessibilityLabel}
                   onSelect={onSelectDay}
                   locale={locale}
                   theme={theme}

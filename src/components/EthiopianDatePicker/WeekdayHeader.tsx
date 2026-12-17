@@ -9,37 +9,19 @@ export interface WeekdayHeaderProps {
   theme: ResolvedTheme;
 }
 
-export const WeekdayHeader: React.FC<WeekdayHeaderProps> = React.memo(
-  ({ locale, theme }) => {
-    const dict = getLocalization(locale);
+export const WeekdayHeader: React.FC<WeekdayHeaderProps> = React.memo(({ locale, theme }) => {
+  const dict = getLocalization(locale);
 
-    return (
-      <View
-        style={[
-          styles.weekdayContainer,
-          { borderBottomColor: theme.borderColor },
-        ]}
-      >
-        {dict.shortWeekdays.map((shortName, index) => {
-          const fullName = dict.weekdays[index] ?? shortName;
-          return (
-            <View
-              key={index}
-              style={styles.weekdayCell}
-              accessibilityLabel={fullName}
-            >
-              <Text
-                style={[
-                  styles.weekdayText,
-                  { color: theme.weekdayTextColor },
-                ]}
-              >
-                {shortName}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
-    );
-  },
-);
+  return (
+    <View style={[styles.weekdayContainer, { borderBottomColor: theme.borderColor }]}>
+      {dict.shortWeekdays.map((shortName, index) => {
+        const fullName = dict.weekdays[index] ?? shortName;
+        return (
+          <View key={index} style={styles.weekdayCell} accessibilityLabel={fullName}>
+            <Text style={[styles.weekdayText, { color: theme.weekdayTextColor }]}>{shortName}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+});

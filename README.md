@@ -32,7 +32,7 @@ A modern, production-ready, fully accessible Ethiopian calendar date picker for 
 ## Features
 
 - 📅 **Accurate Ethiopian Calendar Math** — Full support for all 13 months (Meskerem through Pagumen), precise leap year handling (Pagumen 5/6 days), and Julian Day Number (JDN) conversions.
-- 🔁 **Gregorian & Ethiopian Calendar Tabs** — Switch calendar systems in the picker header while keeping selection values as standard JavaScript `Date` objects.
+- 🔁 **Dual-Date Calendar** — The selected date appears at the top in both calendars (optionally under every day too), and a Gregorian/Ethiopian switch changes the main calendar. Values stay standard JavaScript `Date` objects.
 - 🔄 **Bidirectional Date Conversion** — Convert effortlessly between standard JavaScript `Date` (Gregorian) and Ethiopian date representations (`{ year, month, day }`).
 - ↔️ **Date Range Picker (`selectionType="range"`)** — Seamlessly select start and end date ranges with continuous ribbon highlighting.
 - 🕒 **Slider Time Picker** — A large `HH : MM` display whose hour and minute boxes switch between an hour slider and a minute slider, with −/+ buttons for exact steps. Any minute from 00 to 59 can be selected; grid and stepper layouts are also available.
@@ -207,7 +207,7 @@ Simply pass `locale="am"`:
 
 ### Gregorian and Ethiopian calendar tabs
 
-The picker starts in Gregorian mode (`"GC"`) and includes full-width header tabs for switching between calendars. `calendarSystem` accepts `"EC"`/`"GC"` and the descriptive aliases `"ethiopian"`/`"gregorian"`. Gregorian mode uses English calendar labels and default dialog actions (`Cancel` and `Confirm`) regardless of the `locale` setting. The selected value and callbacks remain JavaScript `Date` objects in either mode. In the demo form, the `GC`/`EC` control in each date input switches both date pickers and reformats the displayed date or range in the selected calendar. To control the picker tab, pass `calendarSystem` and update it in `onCalendarSystemChange`:
+The picker starts in Gregorian mode (`"GC"`). Its header shows the selected date in both calendars and a Gregorian/Ethiopian switch (ግሪጎሪያን/ኢትዮጵያዊ in Amharic) (hide the headline with `showSelectionHeader={false}`). Set `showSecondaryDates` to also print the same day in the other calendar under each day number (with the short month name where that calendar's month begins, e.g. "Tah 1"); screen readers always announce both dates. `calendarSystem` accepts `"EC"`/`"GC"` and the descriptive aliases `"ethiopian"`/`"gregorian"`. Gregorian mode uses English calendar labels and default dialog actions (`Cancel` and `Confirm`) regardless of the `locale` setting. The selected value and callbacks remain JavaScript `Date` objects in either mode. In the demo form, the `GC`/`EC` control in each date input switches both date pickers and reformats the displayed date or range in the selected calendar. To control the picker tab, pass `calendarSystem` and update it in `onCalendarSystemChange`:
 
 ```tsx
 const [calendarSystem, setCalendarSystem] = useState<"EC" | "GC">("GC");
@@ -502,6 +502,8 @@ export function TimePickerExample() {
 | `maximumDate` | `Date` | `undefined` | Maximum selectable Gregorian date. |
 | `disabledDates` | `Date[] \| ((date: Date) => boolean)` | `undefined` | Specific dates or dynamic predicate to disable. |
 | `showTodayButton`| `boolean` | `false` | Whether to display the "Today" shortcut button. |
+| `showSecondaryDates` | `boolean` | `false` | Also show the same day in the other calendar under each day number (cells get slightly taller). |
+| `showSelectionHeader` | `boolean` | `true` | Show the selected date (in both calendars) at the top. When `false`, only the Gregorian/Ethiopian switch is shown there. |
 | `todayButtonText`| `string` | `"Today"` / `"ዛሬ"` | Custom label for the today button. |
 | `title` | `string` | `undefined` | Optional dialog/bottom sheet title. The title row is omitted when not provided. |
 | `confirmText` | `string` | `"Confirm"` / `"አረጋግጥ"` | Dialog/bottom sheet confirm button label. |

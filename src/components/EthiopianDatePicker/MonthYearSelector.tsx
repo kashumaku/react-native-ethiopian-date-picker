@@ -32,15 +32,22 @@ export const MonthYearSelector: React.FC<MonthYearSelectorProps> = ({
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   useEffect(() => setSelectedYear(currentYear), [currentYear]);
   const dict = getLocalization(locale);
-  const months = calendarSystem === "ethiopian"
-    ? getAllEthiopianMonths().map((m) => ({ number: m.number, name: m.name, shortName: m.shortName, nameAm: m.nameAm, shortNameAm: m.shortNameAm }))
-    : dict.gregorianMonths.map((name, index) => ({
-        number: index + 1,
-        name,
-        shortName: dict.gregorianShortMonths[index] ?? name,
-        nameAm: name,
-        shortNameAm: dict.gregorianShortMonths[index] ?? name,
-      }));
+  const months =
+    calendarSystem === "ethiopian"
+      ? getAllEthiopianMonths().map((m) => ({
+          number: m.number,
+          name: m.name,
+          shortName: m.shortName,
+          nameAm: m.nameAm,
+          shortNameAm: m.shortNameAm,
+        }))
+      : dict.gregorianMonths.map((name, index) => ({
+          number: index + 1,
+          name,
+          shortName: dict.gregorianShortMonths[index] ?? name,
+          nameAm: name,
+          shortNameAm: dict.gregorianShortMonths[index] ?? name,
+        }));
 
   const handlePrevYear = () => {
     if (selectedYear > minYear) {
@@ -56,10 +63,7 @@ export const MonthYearSelector: React.FC<MonthYearSelectorProps> = ({
 
   return (
     <View
-      style={[
-        styles.selectorContainer,
-        { backgroundColor: theme.surfaceColor, borderColor: theme.borderColor },
-      ]}
+      style={[styles.selectorContainer]}
       testID={testID ? `${testID}-month-year-selector` : undefined}
     >
       {/* Year Selector / Stepper */}
@@ -70,7 +74,7 @@ export const MonthYearSelector: React.FC<MonthYearSelectorProps> = ({
           accessibilityLabel={dict.previousYear}
           disabled={selectedYear <= minYear}
           onPress={handlePrevYear}
-          style={[styles.headerNavButton, { backgroundColor: theme.backgroundColor }]}
+          style={[styles.headerNavButton, { backgroundColor: theme.surfaceColor }]}
         >
           <Text style={[styles.navArrow, { color: theme.primaryColor }]}>«</Text>
         </Pressable>
@@ -83,7 +87,7 @@ export const MonthYearSelector: React.FC<MonthYearSelectorProps> = ({
           accessibilityLabel={dict.nextYear}
           disabled={selectedYear >= maxYear}
           onPress={handleNextYear}
-          style={[styles.headerNavButton, { backgroundColor: theme.backgroundColor }]}
+          style={[styles.headerNavButton, { backgroundColor: theme.surfaceColor }]}
         >
           <Text style={[styles.navArrow, { color: theme.primaryColor }]}>»</Text>
         </Pressable>
@@ -108,7 +112,7 @@ export const MonthYearSelector: React.FC<MonthYearSelectorProps> = ({
                 {
                   backgroundColor: isCurrent
                     ? theme.selectedDayBackgroundColor
-                    : theme.backgroundColor,
+                    : theme.surfaceColor,
                 },
               ]}
             >

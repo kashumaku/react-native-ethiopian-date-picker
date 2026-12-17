@@ -9,7 +9,11 @@ export interface CalendarHeaderProps {
   year: number;
   month: number;
   calendarSystem: CalendarType;
-  onCalendarSystemChange: (calendar: CalendarType) => void;
+  /**
+   * @deprecated The calendar switch moved to the selection header; this prop is ignored and kept
+   * only for compatibility with custom compositions.
+   */
+  onCalendarSystemChange?: (calendar: CalendarType) => void;
   locale: EthiopianLocale;
   theme: ResolvedTheme;
   onPreviousMonth: () => void;
@@ -20,12 +24,12 @@ export interface CalendarHeaderProps {
   testID?: string;
 }
 
+/** Month navigation row: « on the left, "December 2026 ▾" centered (opens the month/year chooser), » on the right. */
 export const CalendarHeader: React.FC<CalendarHeaderProps> = React.memo(
   ({
     year,
     month,
     calendarSystem,
-    onCalendarSystemChange,
     locale,
     theme,
     onPreviousMonth,
@@ -36,83 +40,72 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = React.memo(
     testID,
   }) => {
     const dict = getLocalization(locale);
-    const monthName = calendarSystem === "ethiopian"
-      ? getEthiopianMonthName(month, locale)
-      : (dict.gregorianMonths[month - 1] ?? "");
-    const calendarName = (system: CalendarType) =>
-      locale === "am"
-        ? system === "ethiopian" ? "ኢትዮጵያዊ" : "ግሪጎሪያን"
-        : system === "ethiopian" ? "Ethiopian" : "Gregorian";
+    const monthName =
+      calendarSystem === "ethiopian"
+        ? getEthiopianMonthName(month, locale)
+        : (dict.gregorianMonths[month - 1] ?? "");
+
+    const navButton = (direction: "prev" | "next") => (
+      <Pressable
+        testID={testID ? `${testID}-${direction}-month` : undefined}
+        accessibilityRole="button"
+        accessibilityLabel={direction === "prev" ? dict.previousMonth : dict.nextMonth}
+        disabled={disabled || isMonthYearSelectorOpen}
+        onPress={direction === "prev" ? onPreviousMonth : onNextMonth}
+        hitSlop={4}
+        style={({ pressed }) => [
+          styles.headerNavButton,
+          { backgroundColor: pressed ? theme.surfaceColor : "transparent" },
+          isMonthYearSelectorOpen && styles.hidden,
+        ]}
+      >
+        <Text style={[styles.navArrow, { color: theme.primaryColor }]}>
+          {direction === "prev" ? "«" : "»"}
+        </Text>
+      </Pressable>
+    );
 
     return (
-      <View>
-        <View style={styles.header}>
-          <Pressable
-            testID={testID ? `${testID}-prev-month` : undefined}
-            accessibilityRole="button"
-            accessibilityLabel={dict.previousMonth}
-            disabled={disabled}
-            onPress={onPreviousMonth}
-            style={[styles.headerNavButton, { backgroundColor: theme.surfaceColor }]}
-            android_ripple={{ color: "rgba(0,0,0,0.1)", borderless: true, radius: 22 }}
-          >
-            <Text style={[styles.navArrow, { color: theme.primaryColor }]}>‹</Text>
-          </Pressable>
+      <View style={styles.header}>
+        {navButton("prev")}
 
-          <Pressable
-            testID={testID ? `${testID}-toggle-selector` : undefined}
-            accessibilityRole="button"
-            accessibilityLabel={`${monthName} ${year}, select month and year`}
-            accessibilityState={{ expanded: isMonthYearSelectorOpen }}
-            disabled={disabled}
-            onPress={onToggleMonthYearSelector}
-            style={[
-              styles.headerTitleContainer,
-              { backgroundColor: isMonthYearSelectorOpen ? theme.surfaceColor : "transparent" },
-            ]}
-          >
-            <Text style={[styles.headerTitle, { color: theme.headerTextColor }]}>
-              {monthName} {year} {isMonthYearSelectorOpen ? "▲" : "▼"}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            testID={testID ? `${testID}-next-month` : undefined}
-            accessibilityRole="button"
-            accessibilityLabel={dict.nextMonth}
-            disabled={disabled}
-            onPress={onNextMonth}
-            style={[styles.headerNavButton, { backgroundColor: theme.surfaceColor }]}
-            android_ripple={{ color: "rgba(0,0,0,0.1)", borderless: true, radius: 22 }}
-          >
-            <Text style={[styles.navArrow, { color: theme.primaryColor }]}>›</Text>
-          </Pressable>
-        </View>
-
-        <View
-          style={[styles.calendarTabs, { backgroundColor: theme.surfaceColor }]}
-          accessibilityRole="tablist"
+        <Pressable
+          testID={testID ? `${testID}-toggle-selector` : undefined}
+          accessibilityRole="button"
+          accessibilityLabel={`${monthName} ${year}, select month and year`}
+          accessibilityState={{ expanded: isMonthYearSelectorOpen }}
+          disabled={disabled}
+          onPress={onToggleMonthYearSelector}
+          style={({ pressed }) => [
+            styles.headerTitleContainer,
+            {
+              backgroundColor:
+                pressed || isMonthYearSelectorOpen ? theme.surfaceColor : "transparent",
+            },
+          ]}
         >
-          {(["gregorian", "ethiopian"] as const).map((system) => {
-            const selected = calendarSystem === system;
-            return (
-              <Pressable
-                key={system}
-                testID={testID ? `${testID}-calendar-${system}` : undefined}
-                accessibilityRole="tab"
-                accessibilityLabel={calendarName(system)}
-                accessibilityState={{ selected }}
-                disabled={disabled}
-                onPress={() => onCalendarSystemChange(system)}
-                style={[styles.calendarTab, { backgroundColor: selected ? theme.backgroundColor : "transparent" }]}
-              >
-                <Text style={[styles.calendarTabText, { color: selected ? theme.primaryColor : theme.mutedTextColor }]}>
-                  {calendarName(system)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+          <Text style={[styles.headerTitle, { color: theme.headerTextColor }]}>
+            {monthName} {year}
+          </Text>
+          {/* Drawn chevron (two bordered edges of a rotated square): same size on every platform. */}
+          <View style={styles.headerChevronBox} pointerEvents="none">
+            <View
+              testID={testID ? `${testID}-selector-chevron` : undefined}
+              style={[
+                styles.headerChevron,
+                {
+                  borderColor: theme.primaryColor,
+                  transform: [
+                    { translateY: isMonthYearSelectorOpen ? 2 : -2 },
+                    { rotate: isMonthYearSelectorOpen ? "-135deg" : "45deg" },
+                  ],
+                },
+              ]}
+            />
+          </View>
+        </Pressable>
+
+        {navButton("next")}
       </View>
     );
   },

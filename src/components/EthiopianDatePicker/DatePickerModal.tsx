@@ -79,20 +79,13 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
 
           {title !== undefined && title !== "" && (
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.headerTextColor }]}>
-                {title}
-              </Text>
+              <Text style={[styles.modalTitle, { color: theme.headerTextColor }]}>{title}</Text>
             </View>
           )}
 
           {children}
 
-          <View
-            style={[
-              styles.modalActions,
-              { borderTopColor: theme.borderColor },
-            ]}
-          >
+          <View style={[styles.modalActions, { borderTopColor: theme.borderColor }]}>
             {showTodayButton && (
               <Pressable
                 testID={testID ? `${testID}-today-btn` : undefined}
@@ -114,12 +107,7 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
               onPress={onClose}
               style={[styles.modalButton, { backgroundColor: theme.surfaceColor }]}
             >
-              <Text
-                style={[
-                  styles.modalButtonText,
-                  { color: theme.cancelButtonColor },
-                ]}
-              >
+              <Text style={[styles.modalButtonText, { color: theme.cancelButtonColor }]}>
                 {displayCancel}
               </Text>
             </Pressable>
@@ -129,17 +117,9 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel={displayConfirm}
               onPress={onConfirm}
-              style={[
-                styles.modalButton,
-                { backgroundColor: theme.confirmButtonColor },
-              ]}
+              style={[styles.modalButton, { backgroundColor: theme.confirmButtonColor }]}
             >
-              <Text
-                style={[
-                  styles.modalButtonText,
-                  { color: theme.selectedDayTextColor },
-                ]}
-              >
+              <Text style={[styles.modalButtonText, { color: theme.selectedDayTextColor }]}>
                 {displayConfirm}
               </Text>
             </Pressable>

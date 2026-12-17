@@ -264,7 +264,6 @@ export default function App() {
           <EthiopianDatePicker
             mode="bottomSheet"
             visible
-            title={isAm ? "ቀን ይምረጡ" : "Select a date"}
             value={bottomSheetDate}
             locale={locale}
             calendarSystem={calendarSystem}

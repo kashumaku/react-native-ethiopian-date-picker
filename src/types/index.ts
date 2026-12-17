@@ -203,6 +203,18 @@ export type EthiopianDatePickerProps = {
   showTodayButton?: boolean;
 
   /**
+   * Show the same day in the other calendar under each day number (e.g. the Ethiopian day under a
+   * Gregorian date). Default is false; screen readers always hear both dates.
+   */
+  showSecondaryDates?: boolean;
+
+  /**
+   * Show the selected date (in both calendars) at the top of the picker. When false, only the
+   * Gregorian/Ethiopian switch is shown there. Default is true.
+   */
+  showSelectionHeader?: boolean;
+
+  /**
    * Custom label for the Today button.
    */
   todayButtonText?: string;

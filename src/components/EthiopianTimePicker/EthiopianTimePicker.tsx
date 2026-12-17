@@ -16,6 +16,7 @@ import {
 } from "../../calendar/time";
 import { getLocalization } from "../../localization";
 import { TimeSlider } from "./TimeSlider";
+import { typography } from "../typography";
 import { normalizePresentation } from "../../utils/presentation";
 import type {
   EthiopianLocale,
@@ -698,15 +699,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   displayText: {
-    fontSize: 44,
-    fontWeight: "700",
+    ...typography.display,
     fontVariant: ["tabular-nums"],
-    letterSpacing: -1,
     includeFontPadding: false,
   },
   displayColon: {
-    fontSize: 40,
-    fontWeight: "600",
+    ...typography.display,
     marginHorizontal: 8,
     includeFontPadding: false,
   },
@@ -732,8 +730,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   periodOptionText: {
-    fontSize: 13,
-    fontWeight: "700",
+    ...typography.label,
   },
   sectionHeader: {
     flexDirection: "row",
@@ -741,9 +738,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   sectionLabel: {
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 0.8,
+    ...typography.overline,
     marginBottom: 8,
   },
   chipGrid: {
@@ -765,12 +760,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   chipText: {
-    fontSize: 16,
-    fontWeight: "500",
+    ...typography.body,
     fontVariant: ["tabular-nums"],
   },
   chipTextSelected: {
-    fontWeight: "700",
+    ...typography.bodyStrong,
   },
   sliderRow: {
     flexDirection: "row",
@@ -808,8 +802,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   nudgeText: {
-    fontSize: 13,
-    fontWeight: "700",
+    ...typography.label,
   },
   stepperRow: {
     flexDirection: "row",
@@ -843,16 +836,14 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   stepperValue: {
-    fontSize: 34,
-    fontWeight: "800",
+    ...typography.display,
     fontVariant: ["tabular-nums"],
     marginVertical: 3,
     textAlign: "center",
     includeFontPadding: false,
   },
   stepperColon: {
-    fontSize: 28,
-    fontWeight: "700",
+    ...typography.display,
     marginHorizontal: 8,
   },
 });

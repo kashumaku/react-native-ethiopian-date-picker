@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { typography } from "../typography";
 import type { EthiopianDatePickerTheme } from "../../types";
 
 export type ResolvedTheme = Required<EthiopianDatePickerTheme>;
@@ -55,74 +56,123 @@ export const styles = StyleSheet.create({
     maxWidth: "100%",
     backgroundColor: "transparent",
   },
+  hidden: {
+    opacity: 0,
+  },
+
+  // Selection header (selected date + Gregorian/Ethiopian switch)
+  selectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingBottom: 14,
+    marginBottom: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  selectionHeaderCompact: {
+    alignItems: "flex-end",
+    marginBottom: 6,
+  },
+  selectionTextBlock: {
+    flex: 1,
+    minWidth: 0,
+  },
+  selectionPrimary: {
+    ...typography.headline,
+  },
+  selectionSecondary: {
+    ...typography.secondary,
+    marginTop: 2,
+  },
+  calendarSwitch: {
+    flexDirection: "row",
+    padding: 3,
+    borderRadius: 10,
+  },
+  calendarSwitchOption: {
+    minHeight: 30,
+    paddingHorizontal: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 8,
+  },
+  calendarSwitchOptionSelected: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  calendarSwitchText: {
+    ...typography.label,
+  },
+
+  // Month navigation
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 16,
-  },
-  calendarTabs: {
-    flexDirection: "row",
-    width: "100%",
-    padding: 4,
-    borderRadius: 12,
-    marginTop: -6,
-    marginBottom: 14,
-  },
-  calendarTab: {
-    flex: 1,
-    minHeight: 36,
-    paddingHorizontal: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 9,
-  },
-  calendarTabText: {
-    fontSize: 13,
-    fontWeight: "600",
+    marginBottom: 8,
   },
   headerTitleContainer: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 8,
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    flexShrink: 1,
   },
   headerTitle: {
-    fontSize: 16,
-    fontWeight: "700",
+    ...typography.subtitle,
+  },
+  headerChevronBox: {
+    width: 20,
+    height: 20,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerChevron: {
+    width: 10,
+    height: 10,
+    borderRightWidth: 2.5,
+    borderBottomWidth: 2.5,
+    borderRadius: 1,
   },
   headerNavButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
   },
   navArrow: {
-    fontSize: 22,
-    fontWeight: "600",
-    lineHeight: 26,
+    fontSize: 24,
+    fontWeight: "500",
+    lineHeight: 28,
     textAlign: "center",
     textAlignVertical: "center",
     includeFontPadding: false,
   },
+
+  // Weekday row
   weekdayContainer: {
     flexDirection: "row",
-    paddingBottom: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    marginBottom: 8,
+    marginBottom: 4,
     width: "100%",
   },
   weekdayCell: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    paddingVertical: 6,
   },
   weekdayText: {
-    fontSize: 12,
-    fontWeight: "600",
+    ...typography.caption,
   },
+
+  // Day grid
   grid: {
     width: "100%",
   },
@@ -132,78 +182,91 @@ export const styles = StyleSheet.create({
   },
   dayCellWrapper: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 3,
+    paddingVertical: 2,
     position: "relative",
   },
   rangeBackgroundStart: {
     position: "absolute",
-    top: 3,
-    bottom: 3,
+    top: 2,
+    bottom: 2,
     left: "50%",
     right: 0,
   },
   rangeBackgroundEnd: {
     position: "absolute",
-    top: 3,
-    bottom: 3,
+    top: 2,
+    bottom: 2,
     left: 0,
     right: "50%",
   },
   rangeBackgroundMiddle: {
     position: "absolute",
-    top: 3,
-    bottom: 3,
+    top: 2,
+    bottom: 2,
     left: 0,
     right: 0,
   },
   dayButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    marginHorizontal: 2,
+    minHeight: 40,
+    paddingVertical: 4,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
     zIndex: 2,
   },
   dayText: {
-    fontSize: 15,
-    fontWeight: "500",
+    ...typography.body,
+    fontVariant: ["tabular-nums"],
   },
+  dayTextStrong: {
+    ...typography.bodyStrong,
+  },
+  // Taller cell to fit the secondary date under the day number.
+  dayButtonWithSecondary: {
+    minHeight: 46,
+  },
+  daySecondaryText: {
+    ...typography.micro,
+    marginTop: 1,
+    fontVariant: ["tabular-nums"],
+  },
+  // Kept for compatibility with custom compositions.
   selectedDayText: {
-    fontWeight: "700",
+    ...typography.bodyStrong,
   },
   todayDayButton: {
     borderWidth: 1.5,
   },
   todayDayText: {
-    fontWeight: "700",
+    ...typography.bodyStrong,
   },
+
+  // Footer
   footer: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "flex-start",
     alignItems: "center",
-    marginTop: 16,
-    paddingTop: 12,
+    marginTop: 10,
+    paddingTop: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   todayButton: {
     paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
+    marginLeft: -12,
     borderRadius: 8,
   },
   todayButtonText: {
-    fontSize: 14,
-    fontWeight: "600",
+    ...typography.button,
   },
+
+  // Month / year chooser
   selectorContainer: {
-    padding: 12,
-    borderRadius: 12,
-    marginBottom: 12,
+    paddingVertical: 4,
   },
   selectorTitle: {
-    fontSize: 14,
-    fontWeight: "700",
+    ...typography.label,
     marginBottom: 8,
     textAlign: "center",
   },
@@ -211,33 +274,32 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
+    rowGap: 8,
   },
   monthButton: {
-    width: "31%",
-    paddingVertical: 10,
-    borderRadius: 8,
+    width: "31.5%",
+    paddingVertical: 12,
+    borderRadius: 12,
     alignItems: "center",
-    marginVertical: 4,
   },
   monthButtonText: {
-    fontSize: 13,
-    fontWeight: "600",
+    ...typography.body,
   },
   yearControl: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    marginVertical: 12,
+    justifyContent: "space-between",
+    marginBottom: 12,
   },
   yearText: {
-    fontSize: 18,
-    fontWeight: "700",
-    marginHorizontal: 16,
+    ...typography.subtitle,
+    fontVariant: ["tabular-nums"],
   },
-  // Modal styles
+
+  // Dialog
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    backgroundColor: "rgba(0, 0, 0, 0.45)",
     justifyContent: "center",
     alignItems: "center",
     padding: 16,
@@ -245,66 +307,66 @@ export const styles = StyleSheet.create({
   modalContent: {
     width: "100%",
     maxWidth: 400,
-    borderRadius: 20,
+    borderRadius: 24,
     padding: 20,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 5,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 24,
+    elevation: 8,
   },
-  // Sheet styles
+  // Bottom sheet
   sheetOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    backgroundColor: "rgba(0, 0, 0, 0.45)",
     justifyContent: "flex-end",
   },
   sheetContent: {
     width: "100%",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     padding: 20,
-    paddingBottom: 28,
+    paddingTop: 10,
+    paddingBottom: 32,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 8,
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    elevation: 12,
   },
   sheetHandle: {
-    width: 40,
+    width: 36,
     height: 5,
     borderRadius: 3,
     alignSelf: "center",
-    marginBottom: 12,
+    marginBottom: 14,
   },
   modalHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 12,
   },
   modalTitle: {
-    fontSize: 18,
-    fontWeight: "700",
+    ...typography.title,
   },
   modalActions: {
     flexDirection: "row",
     justifyContent: "flex-end",
-    gap: 12,
-    marginTop: 16,
+    alignItems: "center",
+    gap: 8,
+    marginTop: 12,
     paddingTop: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   modalButton: {
-    paddingVertical: 10,
+    minWidth: 88,
+    paddingVertical: 11,
     paddingHorizontal: 18,
-    borderRadius: 8,
+    borderRadius: 12,
+    alignItems: "center",
   },
   modalButtonText: {
-    fontSize: 15,
-    fontWeight: "600",
+    ...typography.button,
   },
 });
