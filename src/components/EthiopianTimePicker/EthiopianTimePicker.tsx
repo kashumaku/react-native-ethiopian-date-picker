@@ -1,4 +1,4 @@
-import React, { useState, useEffect, forwardRef, useImperativeHandle, useCallback } from "react";
+import React, { useState, useEffect, forwardRef, useImperativeHandle, useCallback, useMemo, memo } from "react";
 import { StyleSheet, View, Text, Pressable, useWindowDimensions } from "react-native";
 import { resolveTheme } from "../EthiopianDatePicker/styles";
 import { DatePickerModal } from "../EthiopianDatePicker/DatePickerModal";
@@ -31,7 +31,14 @@ interface ClockDialProps {
   testID: string;
 }
 
-function RingProgress({
+/** Normalizes minuteInterval to a positive integer divisor of 60 (falls back to 5). */
+function normalizeMinuteInterval(interval: number): number {
+  const n = Math.round(interval);
+  return Number.isFinite(n) && n >= 1 && n <= 60 && 60 % n === 0 ? n : 5;
+}
+
+// Memoized: each ring renders 120 views, so skip re-rendering a ring whose progress didn't change.
+const RingProgress = memo(function RingProgress({
   center,
   radius,
   thickness,
@@ -76,7 +83,7 @@ function RingProgress({
       })}
     </>
   );
-}
+});
 
 function ClockDial({
   size,
@@ -233,7 +240,7 @@ export const EthiopianTimePicker = forwardRef<
     pickerStyle = "clock",
     is24Hour = false,
     useEthiopianConvention = false,
-    minuteInterval = 5,
+    minuteInterval: rawMinuteInterval = 5,
     defaultVisible = false,
     visible: controlledVisible,
     onOpen,
@@ -249,7 +256,8 @@ export const EthiopianTimePicker = forwardRef<
 
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const dialSize = Math.max(180, Math.min(270, screenWidth - 112, screenHeight - 430));
-  const resolvedTheme = resolveTheme(customTheme);
+  const minuteInterval = normalizeMinuteInterval(rawMinuteInterval);
+  const resolvedTheme = useMemo(() => resolveTheme(customTheme), [customTheme]);
   const dict = getLocalization(locale);
 
   const extractTime = (v: Date | EthiopianTime | null | undefined): EthiopianTime => {
@@ -275,13 +283,17 @@ export const EthiopianTimePicker = forwardRef<
   const [draftHours, setDraftHours] = useState<number>(activeTime.hours);
   const [draftMinutes, setDraftMinutes] = useState<number>(activeTime.minutes);
 
+  // Keyed on the time itself, not the object identity, so an inline `value={{...}}` or a new Date
+  // on every parent render doesn't wipe out an unconfirmed draft.
+  const valueKey = value === undefined
+    ? "uncontrolled"
+    : value === null ? "null" : `${activeTime.hours}:${activeTime.minutes}`;
   useEffect(() => {
     if (value !== undefined) {
-      const t = extractTime(value);
-      setDraftHours(t.hours);
-      setDraftMinutes(t.minutes);
+      setDraftHours(activeTime.hours);
+      setDraftMinutes(activeTime.minutes);
     }
-  }, [value]);
+  }, [valueKey]);
 
   useEffect(() => {
     if (isModalVisible) {

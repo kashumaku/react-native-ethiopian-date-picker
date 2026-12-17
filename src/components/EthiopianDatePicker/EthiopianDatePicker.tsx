@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle } from "react";
+import React, { forwardRef, useImperativeHandle, useMemo } from "react";
 import { View, Text, Pressable } from "react-native";
 import { useEthiopianDatePicker } from "../../hooks/useEthiopianDatePicker";
 import { getLocalization } from "../../localization";
@@ -34,7 +34,8 @@ export const EthiopianDatePicker = forwardRef<
     testID,
   } = props;
 
-  const resolvedTheme = resolveTheme(customTheme);
+  // Memoized so the memoized header/grid/day components don't re-render on every parent render.
+  const resolvedTheme = useMemo(() => resolveTheme(customTheme), [customTheme]);
 
   const {
     selectedDate,

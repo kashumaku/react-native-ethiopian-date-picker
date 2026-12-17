@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { toEthiopian } from "../conversion/gregorianToEthiopian";
 import { toGregorian } from "../conversion/ethiopianToGregorian";
 import {
@@ -14,6 +14,15 @@ import type {
   CalendarSystem,
   CalendarType,
 } from "../types";
+
+function isValidDate(date: unknown): date is Date {
+  return date instanceof Date && !isNaN(date.getTime());
+}
+
+/** Primitive key for a Date prop, so effects don't re-run when a parent passes an equal new Date. */
+function dateKey(date: Date | null | undefined): number | null {
+  return isValidDate(date) ? date.getTime() : null;
+}
 
 function normalizeCalendarSystem(system: CalendarSystem | undefined): CalendarType {
   return system === "GC" || system === "gregorian" ? "gregorian" : "ethiopian";
@@ -43,7 +52,9 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
     props.calendarSystem ?? "EC",
   );
   const calendarSystem: CalendarType = normalizeCalendarSystem(props.calendarSystem ?? internalCalendarSystem);
-  const dateToDisplay = useCallback((date: Date) => {
+  // Maps a Gregorian Date to the active calendar's {year, month, day}. Invalid dates fall back to today.
+  const dateToDisplay = useCallback((input: Date) => {
+    const date = isValidDate(input) ? input : new Date();
     if (calendarSystem === "ethiopian") return toEthiopian(date);
     return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
   }, [calendarSystem]);
@@ -54,11 +65,6 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
 
   // Single date mode state
   const isControlled = value !== undefined;
-  const initialDate = value ?? defaultValue ?? new Date();
-  const initialEth = useMemo(() => calendarSystem === "ethiopian"
-    ? toEthiopian(initialDate)
-    : { year: initialDate.getFullYear(), month: initialDate.getMonth() + 1, day: initialDate.getDate() }, []);
-
   const [uncontrolledDate, setUncontrolledDate] = useState<Date | null>(
     defaultValue ?? (value === undefined ? new Date() : null),
   );
@@ -75,22 +81,16 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
     : uncontrolledRange;
 
   // Display navigation state (which Ethiopian month/year is shown)
-  const initialNavEth = useMemo(() => {
-    if (selectionType === "range") {
-      const base =
-        (isRangeControlled ? selectedRange?.startDate : defaultSelectedRange?.startDate) ??
-        value ??
-        defaultValue ??
-        new Date();
-      return calendarSystem === "ethiopian"
-        ? toEthiopian(base)
-        : { year: base.getFullYear(), month: base.getMonth() + 1, day: base.getDate() };
-    }
-    return initialEth;
-  }, []);
+  // Computed once (lazy initial state); dateToDisplay falls back to today for missing/invalid dates.
+  const [initialNav] = useState(() => {
+    const rangeStart = selectionType === "range"
+      ? (isRangeControlled ? selectedRange?.startDate : defaultSelectedRange?.startDate)
+      : null;
+    return dateToDisplay(rangeStart ?? value ?? defaultValue ?? new Date());
+  });
 
-  const [displayedYear, setDisplayedYear] = useState<number>(initialNavEth.year);
-  const [displayedMonth, setDisplayedMonth] = useState<number>(initialNavEth.month);
+  const [displayedYear, setDisplayedYear] = useState<number>(initialNav.year);
+  const [displayedMonth, setDisplayedMonth] = useState<number>(initialNav.month);
   // Selector view (quick month/year picker)
   const [isMonthYearSelectorOpen, setIsMonthYearSelectorOpen] = useState(false);
 
@@ -102,26 +102,37 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
   const [draftRange, setDraftRange] = useState<EthiopianDateRange>(activeSelectedRange);
 
   // Sync displayed month/year when controlled value changes externally
+  // Keyed on the timestamp, not the Date instance: parents commonly pass `new Date(...)` on every
+  // render, which must not snap the calendar back while the user is navigating.
+  const valueKey = dateKey(value);
   useEffect(() => {
-    if (selectionType === "single" && value && value instanceof Date && !isNaN(value.getTime())) {
+    if (selectionType === "single" && isValidDate(value)) {
       const eth = dateToDisplayRef.current(value);
       setDisplayedYear(eth.year);
       setDisplayedMonth(eth.month);
       setDraftDate(value);
     }
-  }, [selectionType, value]);
+  }, [selectionType, valueKey]);
 
   // Sync displayed month/year when controlled selectedRange changes externally
+  // Keyed on timestamps so an inline `selectedRange={{...}}` object doesn't reset state every render.
+  const rangeStartKey = dateKey(selectedRange?.startDate);
+  const rangeEndKey = dateKey(selectedRange?.endDate);
   useEffect(() => {
     if (selectionType === "range" && selectedRange) {
       setDraftRange(selectedRange);
-      if (selectedRange.startDate && selectedRange.startDate instanceof Date && !isNaN(selectedRange.startDate.getTime())) {
-        const eth = dateToDisplayRef.current(selectedRange.startDate);
-        setDisplayedYear(eth.year);
-        setDisplayedMonth(eth.month);
-      }
     }
-  }, [selectionType, selectedRange]);
+  }, [selectionType, rangeStartKey, rangeEndKey]);
+
+  // Only jump to the start month when the start changes; picking an end date in a later
+  // month must keep that month in view.
+  useEffect(() => {
+    if (selectionType === "range" && isValidDate(selectedRange?.startDate)) {
+      const eth = dateToDisplayRef.current(selectedRange.startDate);
+      setDisplayedYear(eth.year);
+      setDisplayedMonth(eth.month);
+    }
+  }, [selectionType, rangeStartKey]);
 
   // Sync draft whenever modal opens
   useEffect(() => {
@@ -347,6 +358,7 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
 
   const goToDate = useCallback(
     (date: Date) => {
+      if (!isValidDate(date)) return;
       const eth = dateToDisplay(date);
       setDisplayedYear(eth.year);
       setDisplayedMonth(eth.month);
