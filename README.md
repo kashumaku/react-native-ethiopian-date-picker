@@ -17,14 +17,9 @@ A modern, production-ready, fully accessible Ethiopian calendar date picker for 
 ### Screenshots
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/kashumaku/react-native-ethiopian-date-picker/master/assets/screenshots/Screenshot%20iPhone%2017%2030-10-2026%20at%208.36.27%E2%80%AFPM.png" alt="Demo screen with date, date range, and time fields" width="260" />
-  <img src="https://raw.githubusercontent.com/kashumaku/react-native-ethiopian-date-picker/master/assets/screenshots/Screenshot%20iPhone%2017%2030-10-2026%20at%208.37.08%E2%80%AFPM.png" alt="Ethiopian date picker modal" width="260" />
-  <img src="https://raw.githubusercontent.com/kashumaku/react-native-ethiopian-date-picker/master/assets/screenshots/Screenshot%20iPhone%2017%2030-10-2026%20at%208.37.34%E2%80%AFPM.png" alt="Ethiopian date picker with a selected date range" width="260" />
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/kashumaku/react-native-ethiopian-date-picker/master/assets/screenshots/Screenshot%20iPhone%2017%2030-10-2026%20at%208.37.55%E2%80%AFPM.png" alt="Dual-ring time picker modal" width="260" />
-  <img src="https://raw.githubusercontent.com/kashumaku/react-native-ethiopian-date-picker/master/assets/screenshots/Screenshot%20iPhone%2017%2030-10-2026%20at%208.38.37%E2%80%AFPM.png" alt="Demo screen with selected Ethiopian dates and time" width="260" />
+  <img src="https://raw.githubusercontent.com/kashumaku/react-native-ethiopian-date-picker/master/assets/screenshots/inline-calendar.png" alt="Inline calendar: selected date in Gregorian and Ethiopian, Gregorian/Ethiopian switch, month navigation and day grid" width="260" />
+  <img src="https://raw.githubusercontent.com/kashumaku/react-native-ethiopian-date-picker/master/assets/screenshots/date-range-dialog.png" alt="Date range in a dialog: range summary in both calendars, highlighted range and Today, Cancel and Confirm buttons" width="260" />
+  <img src="https://raw.githubusercontent.com/kashumaku/react-native-ethiopian-date-picker/master/assets/screenshots/time-picker-dialog.png" alt="Time picker dialog: large time display, AM/PM switch and minute slider with minus and plus buttons" width="260" />
 </p>
 
 ---
