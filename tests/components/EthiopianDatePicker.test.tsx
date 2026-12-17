@@ -536,32 +536,32 @@ describe("EthiopianDatePicker Component", () => {
           node.props.accessibilityState?.selected === true,
       );
 
-    it("keeps the selected day in view when it falls in a different Gregorian month", () => {
-      // 25 Tahsas 2019 -> January 3, 2027 (Tahsas starts in December)
+    it("keeps the selected day in view when it falls in a different month of the other calendar", () => {
+      // January 3, 2027 = 25 Tahsas 2019 (Tahsas starts on December 10)
       const selected = new Date(2027, 0, 3);
       let tree: any;
       act(() => {
         tree = ReactTestRenderer.create(
-          <EthiopianDatePicker calendarSystem="EC" defaultValue={selected} testID="eth-picker" />,
+          <EthiopianDatePicker defaultValue={selected} testID="eth-picker" />,
         );
       });
       const root = tree.root;
-      expect(root.findByProps({ testID: "eth-picker-day-25" }).props.accessibilityState?.selected).toBe(true);
-
-      act(() => {
-        root.findByProps({ testID: "eth-picker-calendar-gregorian" }).props.onPress();
-      });
-      const selectedDays = findSelectedDays(root);
-      expect(selectedDays).toHaveLength(1);
-      expect(selectedDays[0].props.testID).toBe("eth-picker-day-3");
-      expect(selectedDays[0].props.accessibilityLabel).toContain("January 2027");
+      expect(findSelectedDays(root)[0].props.accessibilityLabel).toContain("3 January 2027");
 
       act(() => {
         root.findByProps({ testID: "eth-picker-calendar-ethiopian" }).props.onPress();
       });
-      const backSelected = findSelectedDays(root);
-      expect(backSelected).toHaveLength(1);
-      expect(backSelected[0].props.testID).toBe("eth-picker-day-25");
+      const ethSelected = findSelectedDays(root);
+      expect(ethSelected).toHaveLength(1);
+      expect(ethSelected[0].props.accessibilityLabel).toContain("25 Tahsas 2019");
+
+      // Back to Gregorian: must open January (not December, where 1 Tahsas falls)
+      act(() => {
+        root.findByProps({ testID: "eth-picker-calendar-gregorian" }).props.onPress();
+      });
+      const gregSelected = findSelectedDays(root);
+      expect(gregSelected).toHaveLength(1);
+      expect(gregSelected[0].props.accessibilityLabel).toContain("3 January 2027");
     });
 
     it("preserves the unconfirmed draft selection in modal mode", () => {
@@ -569,7 +569,7 @@ describe("EthiopianDatePicker Component", () => {
       let tree: any;
       act(() => {
         tree = ReactTestRenderer.create(
-          <EthiopianDatePicker calendarSystem="EC"
+          <EthiopianDatePicker
             mode="modal"
             visible={true}
             value={sampleDate}
@@ -580,23 +580,22 @@ describe("EthiopianDatePicker Component", () => {
       });
       const root = tree.root;
 
-      // Draft-select 22 Meskerem 2019 -> October 2, 2026
+      // Draft-select September 12, 2026 = 2 Meskerem 2019
       act(() => {
-        root.findByProps({ testID: "eth-picker-day-22" }).props.onPress();
+        root.findByProps({ testID: "eth-picker-day-12" }).props.onPress();
       });
       act(() => {
-        root.findByProps({ testID: "eth-picker-calendar-gregorian" }).props.onPress();
+        root.findByProps({ testID: "eth-picker-calendar-ethiopian" }).props.onPress();
       });
 
       const selectedDays = findSelectedDays(root);
       expect(selectedDays).toHaveLength(1);
-      expect(selectedDays[0].props.testID).toBe("eth-picker-day-2");
-      expect(selectedDays[0].props.accessibilityLabel).toContain("October 2026");
+      expect(selectedDays[0].props.accessibilityLabel).toContain("2 Meskerem 2019");
 
       act(() => {
         root.findByProps({ testID: "eth-picker-confirm-btn" }).props.onPress();
       });
-      expect(toEthiopian(handleChange.mock.calls[0][0])).toEqual({ year: 2019, month: 1, day: 22 });
+      expect(toEthiopian(handleChange.mock.calls[0][0])).toEqual({ year: 2019, month: 1, day: 2 });
     });
   });
 

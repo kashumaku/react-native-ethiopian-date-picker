@@ -25,7 +25,7 @@ function dateKey(date: Date | null | undefined): number | null {
 }
 
 function normalizeCalendarSystem(system: CalendarSystem | undefined): CalendarType {
-  return system === "GC" || system === "gregorian" ? "gregorian" : "ethiopian";
+  return system === "EC" || system === "ethiopian" ? "ethiopian" : "gregorian";
 }
 
 export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
@@ -49,7 +49,7 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
     maxYear = 2100,
   } = props;
   const [internalCalendarSystem, setInternalCalendarSystem] = useState<CalendarSystem>(
-    props.calendarSystem ?? "EC",
+    props.calendarSystem ?? "GC",
   );
   const calendarSystem: CalendarType = normalizeCalendarSystem(props.calendarSystem ?? internalCalendarSystem);
   // Maps a Gregorian Date to the active calendar's {year, month, day}. Invalid dates fall back to today.
