@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { toEthiopian } from "../conversion/gregorianToEthiopian";
 import { toGregorian } from "../conversion/ethiopianToGregorian";
 import {
@@ -47,6 +47,10 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
     if (calendarSystem === "ethiopian") return toEthiopian(date);
     return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
   }, [calendarSystem]);
+  // Effects below read the converter through a ref so that switching calendar systems
+  // does not re-run them (which would reset the draft selection / navigation).
+  const dateToDisplayRef = useRef(dateToDisplay);
+  dateToDisplayRef.current = dateToDisplay;
 
   // Single date mode state
   const isControlled = value !== undefined;
@@ -90,22 +94,8 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
   // Selector view (quick month/year picker)
   const [isMonthYearSelectorOpen, setIsMonthYearSelectorOpen] = useState(false);
 
-  const changeCalendarSystem = useCallback((system: CalendarType) => {
-    if (system === calendarSystem) return;
-    const anchorDate = calendarSystem === "ethiopian"
-      ? toGregorian({ year: displayedYear, month: displayedMonth, day: 1 })
-      : createGregorianDate(displayedYear, displayedMonth, 1);
-    const next = system === "ethiopian"
-      ? toEthiopian(anchorDate)
-      : { year: anchorDate.getFullYear(), month: anchorDate.getMonth() + 1 };
-    setDisplayedYear(next.year);
-    setDisplayedMonth(next.month);
-    setIsMonthYearSelectorOpen(false);
-    if (props.calendarSystem === undefined) setInternalCalendarSystem(system === "ethiopian" ? "EC" : "GC");
-    props.onCalendarSystemChange?.(system === "ethiopian" ? "EC" : "GC");
-  }, [calendarSystem, displayedYear, displayedMonth, props.calendarSystem, props.onCalendarSystemChange]);
-
   // Modal mode state
+  const isOverlayMode = mode === "modal" || mode === "sheet";
   const [uncontrolledModalVisible, setUncontrolledModalVisible] = useState(defaultVisible);
   const isModalVisible = controlledVisible !== undefined ? controlledVisible : uncontrolledModalVisible;
   const [draftDate, setDraftDate] = useState<Date | null>(activeSelectedDate);
@@ -114,24 +104,24 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
   // Sync displayed month/year when controlled value changes externally
   useEffect(() => {
     if (selectionType === "single" && value && value instanceof Date && !isNaN(value.getTime())) {
-      const eth = dateToDisplay(value);
+      const eth = dateToDisplayRef.current(value);
       setDisplayedYear(eth.year);
       setDisplayedMonth(eth.month);
       setDraftDate(value);
     }
-  }, [selectionType, value, dateToDisplay]);
+  }, [selectionType, value]);
 
   // Sync displayed month/year when controlled selectedRange changes externally
   useEffect(() => {
     if (selectionType === "range" && selectedRange) {
       setDraftRange(selectedRange);
       if (selectedRange.startDate && selectedRange.startDate instanceof Date && !isNaN(selectedRange.startDate.getTime())) {
-        const eth = dateToDisplay(selectedRange.startDate);
+        const eth = dateToDisplayRef.current(selectedRange.startDate);
         setDisplayedYear(eth.year);
         setDisplayedMonth(eth.month);
       }
     }
-  }, [selectionType, selectedRange, dateToDisplay]);
+  }, [selectionType, selectedRange]);
 
   // Sync draft whenever modal opens
   useEffect(() => {
@@ -139,18 +129,64 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
       if (selectionType === "range") {
         setDraftRange(activeSelectedRange);
         const base = activeSelectedRange.startDate ?? new Date();
-        const eth = dateToDisplay(base);
+        const eth = dateToDisplayRef.current(base);
         setDisplayedYear(eth.year);
         setDisplayedMonth(eth.month);
       } else {
         setDraftDate(activeSelectedDate ?? new Date());
         const base = activeSelectedDate ?? new Date();
-        const eth = dateToDisplay(base);
+        const eth = dateToDisplayRef.current(base);
         setDisplayedYear(eth.year);
         setDisplayedMonth(eth.month);
       }
     }
-  }, [isModalVisible, selectionType, dateToDisplay]);
+  }, [isModalVisible, selectionType]);
+
+  const changeCalendarSystem = useCallback((system: CalendarType) => {
+    if (system === calendarSystem) return;
+    const toGreg = (year: number, month: number, day: number) =>
+      calendarSystem === "ethiopian"
+        ? toGregorian({ year, month, day })
+        : createGregorianDate(year, month, day);
+
+    // Keep the selected day in view: if the current selection lies in the displayed month,
+    // open the new calendar on the month containing that exact day. Otherwise keep the
+    // first day of the displayed month in view.
+    const selection = selectionType === "range"
+      ? (isOverlayMode ? draftRange : activeSelectedRange).startDate
+      : (isOverlayMode ? draftDate : activeSelectedDate);
+    const validSelection = selection instanceof Date && !isNaN(selection.getTime()) ? selection : null;
+    const selectionDisplay = validSelection ? dateToDisplay(validSelection) : null;
+    const selectionIsVisible =
+      selectionDisplay !== null &&
+      selectionDisplay.year === displayedYear &&
+      selectionDisplay.month === displayedMonth;
+    const anchorDate = selectionIsVisible && validSelection
+      ? validSelection
+      : toGreg(displayedYear, displayedMonth, 1);
+
+    const next = system === "ethiopian"
+      ? toEthiopian(anchorDate)
+      : { year: anchorDate.getFullYear(), month: anchorDate.getMonth() + 1 };
+    setDisplayedYear(next.year);
+    setDisplayedMonth(next.month);
+    setIsMonthYearSelectorOpen(false);
+    if (props.calendarSystem === undefined) setInternalCalendarSystem(system === "ethiopian" ? "EC" : "GC");
+    props.onCalendarSystemChange?.(system === "ethiopian" ? "EC" : "GC");
+  }, [
+    calendarSystem,
+    displayedYear,
+    displayedMonth,
+    selectionType,
+    isOverlayMode,
+    draftRange,
+    activeSelectedRange,
+    draftDate,
+    activeSelectedDate,
+    dateToDisplay,
+    props.calendarSystem,
+    props.onCalendarSystemChange,
+  ]);
 
   const isDateDisabled = useCallback(
     (gregDate: Date): boolean => {
@@ -220,8 +256,6 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
     setDisplayedMonth(month);
     setIsMonthYearSelectorOpen(false);
   }, []);
-
-  const isOverlayMode = mode === "modal" || mode === "sheet";
 
   const selectDay = useCallback(
     (day: number) => {

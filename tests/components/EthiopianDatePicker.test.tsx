@@ -525,4 +525,78 @@ describe("EthiopianDatePicker Component", () => {
     });
     expect(modal.props.visible).toBe(false);
   });
+
+  describe("switching calendar systems", () => {
+    const findSelectedDays = (root: any) =>
+      root.findAll(
+        (node: any) =>
+          typeof node.type === "string" &&
+          typeof node.props.testID === "string" &&
+          /^eth-picker-day-\d+$/.test(node.props.testID) &&
+          node.props.accessibilityState?.selected === true,
+      );
+
+    it("keeps the selected day in view when it falls in a different Gregorian month", () => {
+      // 25 Tahsas 2019 -> January 3, 2027 (Tahsas starts in December)
+      const selected = new Date(2027, 0, 3);
+      let tree: any;
+      act(() => {
+        tree = ReactTestRenderer.create(
+          <EthiopianDatePicker defaultValue={selected} testID="eth-picker" />,
+        );
+      });
+      const root = tree.root;
+      expect(root.findByProps({ testID: "eth-picker-day-25" }).props.accessibilityState?.selected).toBe(true);
+
+      act(() => {
+        root.findByProps({ testID: "eth-picker-calendar-gregorian" }).props.onPress();
+      });
+      const selectedDays = findSelectedDays(root);
+      expect(selectedDays).toHaveLength(1);
+      expect(selectedDays[0].props.testID).toBe("eth-picker-day-3");
+      expect(selectedDays[0].props.accessibilityLabel).toContain("January 2027");
+
+      act(() => {
+        root.findByProps({ testID: "eth-picker-calendar-ethiopian" }).props.onPress();
+      });
+      const backSelected = findSelectedDays(root);
+      expect(backSelected).toHaveLength(1);
+      expect(backSelected[0].props.testID).toBe("eth-picker-day-25");
+    });
+
+    it("preserves the unconfirmed draft selection in modal mode", () => {
+      const handleChange = jest.fn();
+      let tree: any;
+      act(() => {
+        tree = ReactTestRenderer.create(
+          <EthiopianDatePicker
+            mode="modal"
+            visible={true}
+            value={sampleDate}
+            onChange={handleChange}
+            testID="eth-picker"
+          />,
+        );
+      });
+      const root = tree.root;
+
+      // Draft-select 22 Meskerem 2019 -> October 2, 2026
+      act(() => {
+        root.findByProps({ testID: "eth-picker-day-22" }).props.onPress();
+      });
+      act(() => {
+        root.findByProps({ testID: "eth-picker-calendar-gregorian" }).props.onPress();
+      });
+
+      const selectedDays = findSelectedDays(root);
+      expect(selectedDays).toHaveLength(1);
+      expect(selectedDays[0].props.testID).toBe("eth-picker-day-2");
+      expect(selectedDays[0].props.accessibilityLabel).toContain("October 2026");
+
+      act(() => {
+        root.findByProps({ testID: "eth-picker-confirm-btn" }).props.onPress();
+      });
+      expect(toEthiopian(handleChange.mock.calls[0][0])).toEqual({ year: 2019, month: 1, day: 22 });
+    });
+  });
 });
