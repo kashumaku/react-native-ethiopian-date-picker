@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View, Pressable, ScrollView } from "react-native";
+import { BackHandler, StyleSheet, Text, View, Pressable, ScrollView } from "react-native";
 import {
   EthiopianDatePicker,
   EthiopianTimePicker,
@@ -11,9 +11,11 @@ import {
   type EthiopianLocale,
   type EthiopianTime,
 } from "./src";
+import { InlineCalendarScreen } from "./demo/InlineCalendarScreen";
 
 type Mode = "sheet" | "modal" | "inline";
 type PickerType = "grad" | "exp" | "startTime" | null;
+type Screen = "demo" | "inlineCalendar";
 
 const darkTheme = {
   backgroundColor: "#18181B",
@@ -44,6 +46,17 @@ export default function App() {
   const [calendarSystem, setCalendarSystem] = useState<"EC" | "GC">("GC");
   const [isDark, setIsDark] = useState(false);
   const [activePicker, setActivePicker] = useState<PickerType>(null);
+  const [screen, setScreen] = useState<Screen>("demo");
+
+  // Android hardware back returns from the inline calendar screen to the demo.
+  useEffect(() => {
+    if (screen === "demo") return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      setScreen("demo");
+      return true;
+    });
+    return () => subscription.remove();
+  }, [screen]);
 
   // Form Fields
   const [gradDate, setGradDate] = useState<Date | null>(null);
@@ -90,10 +103,17 @@ export default function App() {
 
       {/* Screen Navigation Header */}
       <View style={[styles.navHeader, { backgroundColor: bgColor, borderBottomColor: isDark ? "#18181B" : "#F4F4F5" }]}>
-        <Pressable style={styles.navIconBtn}>
+        <Pressable
+          style={styles.navIconBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={() => setScreen("demo")}
+        >
           <Text style={[styles.navIcon, { color: textColor }]}>‹</Text>
         </Pressable>
-        <Text style={[styles.navTitle, { color: textColor }]}>Demo</Text>
+        <Text style={[styles.navTitle, { color: textColor }]}>
+          {screen === "inlineCalendar" ? (isAm ? "የቀን መቁጠሪያ" : "Inline Calendar") : "Demo"}
+        </Text>
         
         {/* Header Right Actions: Locale and Theme Switchers */}
         <View style={styles.navActions}>
@@ -117,6 +137,15 @@ export default function App() {
         </View>
       </View>
 
+      {screen === "inlineCalendar" ? (
+        <InlineCalendarScreen
+          locale={locale}
+          calendarSystem={calendarSystem}
+          onCalendarSystemChange={setCalendarSystem}
+          theme={themeConfig}
+          isDark={isDark}
+        />
+      ) : (
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {/* Date picker */}
         <View style={styles.fieldGroup}>
@@ -163,6 +192,26 @@ export default function App() {
             </Text>
           </Pressable>
         </View>
+
+        {/* Opens the inline calendar screen */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={isAm ? "የቀን መቁጠሪያ ክፈት" : "Open inline calendar"}
+          onPress={() => {
+            setActivePicker(null);
+            setScreen("inlineCalendar");
+          }}
+          style={({ pressed }) => [
+            styles.inlineCalendarButton,
+            { borderColor: "#01848a", opacity: pressed ? 0.7 : 1 },
+          ]}
+        >
+          <Text style={styles.leadingFieldIcon}>📅</Text>
+          <Text style={styles.inlineCalendarButtonText}>
+            {isAm ? "የቀን መቁጠሪያ" : "Inline Calendar"}
+          </Text>
+          <Text style={styles.inlineCalendarChevron}>›</Text>
+        </Pressable>
 
         {/* Inline Picker View (when inline mode active) */}
         {mode === "inline" && activePicker && (
@@ -242,6 +291,7 @@ export default function App() {
           />
         )}
       </ScrollView>
+      )}
     </View>
   );
 }
@@ -335,6 +385,17 @@ const styles = StyleSheet.create({
   placeholderText: { color: "#A1A1AA", fontWeight: "400" },
   fieldIcon: { fontSize: 18, marginLeft: 8 },
   leadingFieldIcon: { fontSize: 18, marginRight: 8 },
+  inlineCalendarButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1.5,
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    marginTop: 8,
+  },
+  inlineCalendarButtonText: { flex: 1, fontSize: 16, fontWeight: "700", color: "#01848a" },
+  inlineCalendarChevron: { fontSize: 22, fontWeight: "600", color: "#01848a", marginTop: -2 },
   inlineBox: { marginTop: 12, alignItems: "center" },
   inlineTitle: { fontSize: 14, fontWeight: "700", color: "#09090B", marginBottom: 12 },
 });

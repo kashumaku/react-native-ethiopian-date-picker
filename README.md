@@ -561,7 +561,7 @@ export function TimePickerExample() {
 | `todayButtonTextColor` | `string` | `"#01848a"` | Text color for the Today shortcut button. |
 | `disabledTextColor` | `string` | `"#D1D5DB"` | Text color for disabled date cells. |
 | `disabledBackgroundColor` | `string` | `"transparent"`| Background for disabled date cells. |
-| `borderColor` | `string` | `"#E5E7EB"` | Border color around container and dividers. |
+| `borderColor` | `string` | `"#E5E7EB"` | Color of the divider lines (under the weekday names, above the footer and modal buttons). The calendar container itself has no border; pass `style={{ borderWidth: 1, borderColor: "…" }}` if you want one. |
 | `headerTextColor` | `string` | `"#111827"` | Text color for month & year header. |
 | `weekdayTextColor` | `string` | `"#6B7280"` | Text color for column weekday labels. |
 | `confirmButtonColor` | `string` | `"#01848a"` | Modal confirmation button color. |

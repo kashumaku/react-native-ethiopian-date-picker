@@ -56,7 +56,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           defaultValue={sampleDate}
           onChange={handleChange}
           testID="eth-picker"
@@ -75,7 +76,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           value={sampleDate}
           onChange={handleChange}
           testID="eth-picker"
@@ -144,7 +146,12 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC" value={sampleDate} locale="am" testID="eth-picker" />,
+        <EthiopianDatePicker
+          calendarSystem="EC"
+          value={sampleDate}
+          locale="am"
+          testID="eth-picker"
+        />,
       );
     });
 
@@ -162,7 +169,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           value={sampleDate}
           minimumDate={minDate}
           onChange={handleChange}
@@ -190,7 +198,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           value={sampleDate}
           maximumDate={maxDate}
           onChange={handleChange}
@@ -217,7 +226,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           value={sampleDate}
           disabledDates={(date: Date) => date.getDay() === 0}
           onChange={handleChange}
@@ -244,7 +254,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           value={new Date(2020, 0, 1)}
           showTodayButton
           onChange={handleChange}
@@ -298,7 +309,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           mode="modal"
           visible={true}
           value={sampleDate}
@@ -336,7 +348,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           mode="modal"
           visible={true}
           value={sampleDate}
@@ -366,7 +379,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           mode="modal"
           defaultVisible={true}
           value={sampleDate}
@@ -384,7 +398,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           ref={ref}
           mode="modal"
           value={sampleDate}
@@ -412,7 +427,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           mode="sheet"
           visible={true}
           value={sampleDate}
@@ -435,7 +451,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           mode="sheet"
           visible={true}
           value={sampleDate}
@@ -471,7 +488,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           mode="sheet"
           visible={true}
           value={sampleDate}
@@ -502,7 +520,8 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           ref={ref}
           mode="sheet"
           value={sampleDate}
@@ -608,13 +627,16 @@ describe("EthiopianDatePicker Component", () => {
     });
     const root = tree.root;
     expect(
-      root.findByProps({ testID: "eth-picker-calendar-gregorian" }).props.accessibilityState?.selected,
+      root.findByProps({ testID: "eth-picker-calendar-gregorian" }).props.accessibilityState
+        ?.selected,
     ).toBe(true);
-    expect(root.findByProps({ testID: "eth-picker-toggle-selector" }).props.accessibilityLabel).toMatch(
-      /September 2026/,
-    );
+    expect(
+      root.findByProps({ testID: "eth-picker-toggle-selector" }).props.accessibilityLabel,
+    ).toMatch(/September 2026/);
     // September 25, 2026 is selected in the Gregorian grid
-    expect(root.findByProps({ testID: "eth-picker-day-25" }).props.accessibilityState?.selected).toBe(true);
+    expect(
+      root.findByProps({ testID: "eth-picker-day-25" }).props.accessibilityState?.selected,
+    ).toBe(true);
   });
 
   it("should fade the centered modal in and out", () => {
@@ -625,5 +647,19 @@ describe("EthiopianDatePicker Component", () => {
       );
     });
     expect(tree.root.findByProps({ testID: "eth-picker-modal" }).props.animationType).toBe("fade");
+  });
+
+  it("should render the inline calendar without a border", () => {
+    let tree: any;
+    act(() => {
+      tree = ReactTestRenderer.create(
+        <EthiopianDatePicker value={sampleDate} testID="eth-picker" />,
+      );
+    });
+    const container = tree.root.find(
+      (n: any) => typeof n.type === "string" && n.props.testID === "eth-picker",
+    );
+    const flat = Object.assign({}, ...[container.props.style].flat(Infinity).filter(Boolean));
+    expect(flat.borderWidth ?? 0).toBe(0);
   });
 });

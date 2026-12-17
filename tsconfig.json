@@ -28,7 +28,8 @@
     "src/**/*",
     "tests/**/*",
     "index.ts",
-    "App.tsx"
+    "App.tsx",
+    "demo/**/*"
   ],
   "exclude": [
     "node_modules",

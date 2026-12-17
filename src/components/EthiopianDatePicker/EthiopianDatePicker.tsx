@@ -78,7 +78,6 @@ export const EthiopianDatePicker = forwardRef<
         styles.container,
         {
           backgroundColor: resolvedTheme.backgroundColor,
-          borderColor: resolvedTheme.borderColor,
           borderRadius: resolvedTheme.borderRadius,
         },
         isInsideModal && styles.modalCalendarContainer,

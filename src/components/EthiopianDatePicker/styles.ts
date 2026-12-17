@@ -46,13 +46,11 @@ export const styles = StyleSheet.create({
   container: {
     padding: 16,
     borderRadius: 16,
-    borderWidth: 1,
     width: "100%",
     maxWidth: 380,
     alignSelf: "center",
   },
   modalCalendarContainer: {
-    borderWidth: 0,
     padding: 0,
     maxWidth: "100%",
     backgroundColor: "transparent",
