@@ -408,7 +408,7 @@ describe("EthiopianDatePicker Component", () => {
     expect(modal.props.visible).toBe(false);
   });
 
-  it("should render correctly in sheet mode with slide animation and handle bar", () => {
+  it("should render correctly in sheet mode with fade animation and handle bar", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
@@ -424,7 +424,7 @@ describe("EthiopianDatePicker Component", () => {
     const root = tree.root;
     const modal = root.findByProps({ testID: "eth-picker-modal" });
     expect(modal).toBeTruthy();
-    expect(modal.props.animationType).toBe("slide");
+    expect(modal.props.animationType).toBe("fade");
     expect(root.findByProps({ testID: "eth-picker-sheet-handle" })).toBeTruthy();
     expect(root.findByProps({ testID: "eth-picker-backdrop" })).toBeTruthy();
   });
@@ -615,5 +615,15 @@ describe("EthiopianDatePicker Component", () => {
     );
     // September 25, 2026 is selected in the Gregorian grid
     expect(root.findByProps({ testID: "eth-picker-day-25" }).props.accessibilityState?.selected).toBe(true);
+  });
+
+  it("should fade the centered modal in and out", () => {
+    let tree: any;
+    act(() => {
+      tree = ReactTestRenderer.create(
+        <EthiopianDatePicker mode="modal" visible value={sampleDate} testID="eth-picker" />,
+      );
+    });
+    expect(tree.root.findByProps({ testID: "eth-picker-modal" }).props.animationType).toBe("fade");
   });
 });

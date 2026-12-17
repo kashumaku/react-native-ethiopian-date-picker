@@ -50,7 +50,7 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
     <Modal
       visible={visible}
       transparent
-      animationType={isSheet ? "slide" : "fade"}
+      animationType="fade"
       onRequestClose={onClose}
       testID={testID ? `${testID}-modal` : undefined}
     >
