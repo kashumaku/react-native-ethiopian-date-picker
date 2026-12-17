@@ -79,6 +79,8 @@ export type {
   EthiopianLocale,
   CalendarSystem,
   CalendarSystemCode,
+  PickerPresentation,
+  PickerMode,
   EthiopianDatePickerProps,
   EthiopianDatePickerTheme,
   EthiopianDatePickerRef,

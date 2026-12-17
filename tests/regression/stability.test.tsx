@@ -75,7 +75,7 @@ describe("parent re-renders and controlled props", () => {
     const render = () => (
       <EthiopianTimePicker
         pickerStyle="grid"
-        mode="modal"
+        mode="dialog"
         visible
         value={{ hours: 9, minutes: 30 }}
         testID="eth-time"

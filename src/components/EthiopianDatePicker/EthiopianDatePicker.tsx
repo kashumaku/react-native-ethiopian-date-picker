@@ -8,6 +8,7 @@ import { CalendarGrid } from "./CalendarGrid";
 import { MonthYearSelector } from "./MonthYearSelector";
 import { DatePickerModal } from "./DatePickerModal";
 import { resolveTheme, styles } from "./styles";
+import { normalizePresentation } from "../../utils/presentation";
 import type {
   EthiopianDatePickerProps,
   EthiopianDatePickerRef,
@@ -35,6 +36,7 @@ export const EthiopianDatePicker = forwardRef<
   } = props;
 
   // Memoized so the memoized header/grid/day components don't re-render on every parent render.
+  const presentation = normalizePresentation(mode);
   const resolvedTheme = useMemo(() => resolveTheme(customTheme), [customTheme]);
 
   const {
@@ -132,7 +134,7 @@ export const EthiopianDatePicker = forwardRef<
         </>
       )}
 
-      {showTodayButton && mode === "inline" && (
+      {showTodayButton && presentation === "inline" && (
         <View
           style={[
             styles.footer,
@@ -163,11 +165,11 @@ export const EthiopianDatePicker = forwardRef<
     </View>
   );
 
-  if (mode === "modal" || mode === "sheet") {
+  if (presentation !== "inline") {
     return (
       <DatePickerModal
         visible={isModalVisible}
-        presentationMode={mode}
+        presentationMode={presentation}
         selectionType={selectionType}
         onClose={cancelDraft}
         onConfirm={confirmDraft}

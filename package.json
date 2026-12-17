@@ -2,7 +2,7 @@
   "name": "react-native-ethiopian-date-picker",
   "version": "1.0.3",
   "description": "Production-ready Ethiopian calendar date picker for React Native and Expo",
-  "main": "./dist/index.js",
+  "main": "./index.ts",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "sideEffects": false,
@@ -21,8 +21,7 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE",
-    "assets"
+    "LICENSE"
   ],
   "keywords": [
     "react native date picker",

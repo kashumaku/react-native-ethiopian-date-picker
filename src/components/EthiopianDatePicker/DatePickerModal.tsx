@@ -2,11 +2,13 @@ import React from "react";
 import { Modal, View, Text, Pressable, StyleSheet } from "react-native";
 import { getLocalization } from "../../localization";
 import { styles, type ResolvedTheme } from "./styles";
+import { normalizePresentation } from "../../utils/presentation";
 import type { EthiopianLocale } from "../../types";
 
 export interface DatePickerModalProps {
   visible: boolean;
-  presentationMode?: "modal" | "sheet";
+  /** `"dialog"` (default) or `"bottomSheet"`; `"modal"`/`"sheet"` are deprecated aliases. */
+  presentationMode?: "dialog" | "bottomSheet" | "modal" | "sheet";
   selectionType?: "single" | "range";
   onClose: () => void;
   onConfirm: () => void;
@@ -25,7 +27,7 @@ export interface DatePickerModalProps {
 
 export const DatePickerModal: React.FC<DatePickerModalProps> = ({
   visible,
-  presentationMode = "modal",
+  presentationMode = "dialog",
   onClose,
   onConfirm,
   title,
@@ -40,7 +42,7 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
   children,
   testID,
 }) => {
-  const isSheet = presentationMode === "sheet";
+  const isSheet = normalizePresentation(presentationMode) === "bottomSheet";
   const dict = getLocalization(locale);
   const displayConfirm = confirmText ?? dict.confirm;
   const displayCancel = cancelText ?? dict.cancel;

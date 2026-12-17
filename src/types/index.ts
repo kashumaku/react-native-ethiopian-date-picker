@@ -51,6 +51,20 @@ export type CalendarSystem = "EC" | "GC" | "ethiopian" | "gregorian";
 export type CalendarSystemCode = "EC" | "GC";
 
 /** Normalized calendar identifiers used by picker internals. */
+/**
+ * How a picker is presented:
+ * - `"inline"` — embedded in your layout.
+ * - `"dialog"` — a centered dialog over a dimmed backdrop, with Cancel/Confirm.
+ * - `"bottomSheet"` — a panel anchored to the bottom of the screen, with Cancel/Confirm.
+ */
+export type PickerPresentation = "inline" | "dialog" | "bottomSheet";
+
+/**
+ * Accepted values for the `mode` prop. `"modal"` and `"sheet"` are deprecated aliases of
+ * `"dialog"` and `"bottomSheet"`.
+ */
+export type PickerMode = PickerPresentation | "modal" | "sheet";
+
 export type CalendarType = "ethiopian" | "gregorian";
 
 /**
@@ -143,10 +157,10 @@ export type EthiopianDatePickerProps = {
   onCalendarSystemChange?: (calendar: CalendarSystemCode) => void;
 
   /**
-   * Presentation mode: "inline" displays embedded calendar; "modal" displays in a popup dialog; "sheet" displays in a bottom sheet.
-   * Default is "inline".
+   * How the picker is presented: `"inline"` (default), `"dialog"` or `"bottomSheet"`.
+   * `"modal"` and `"sheet"` are deprecated aliases of `"dialog"` and `"bottomSheet"`.
    */
-  mode?: "inline" | "modal" | "sheet";
+  mode?: PickerMode;
 
   /**
    * Minimum selectable Gregorian date.
@@ -164,12 +178,12 @@ export type EthiopianDatePickerProps = {
   disabledDates?: Date[] | ((date: Date) => boolean);
 
   /**
-   * Initial visibility for modal or sheet mode when uncontrolled. Default is false.
+   * Initial visibility for the dialog or bottom sheet when uncontrolled. Default is false.
    */
   defaultVisible?: boolean;
 
   /**
-   * Controls visibility when mode is "modal" or "sheet".
+   * Controls visibility of the dialog or bottom sheet.
    */
   visible?: boolean;
 
@@ -281,7 +295,11 @@ export type EthiopianTimePickerProps = {
   defaultValue?: Date | EthiopianTime | null;
   onChange?: (time: EthiopianTime, date: Date) => void;
   locale?: EthiopianLocale;
-  mode?: "inline" | "modal" | "sheet";
+  /**
+   * How the picker is presented: `"inline"` (default), `"dialog"` or `"bottomSheet"`.
+   * `"modal"` and `"sheet"` are deprecated aliases of `"dialog"` and `"bottomSheet"`.
+   */
+  mode?: PickerMode;
   /**
    * Visual time selection design: `"slider"` (default) shows one slider at a time for hours or
    * minutes, `"grid"` shows tappable hour/minute chips, `"stepper"` shows up/down steppers.

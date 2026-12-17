@@ -8,6 +8,7 @@ import {
 } from "../conversion/comparison";
 import { nextEthiopianMonth, previousEthiopianMonth } from "../calendar/month";
 import { createGregorianDate, nextGregorianMonth, previousGregorianMonth } from "../calendar/gregorian";
+import { normalizePresentation } from "../utils/presentation";
 import type {
   EthiopianDatePickerProps,
   EthiopianDateRange,
@@ -95,7 +96,7 @@ export function useEthiopianDatePicker(props: EthiopianDatePickerProps) {
   const [isMonthYearSelectorOpen, setIsMonthYearSelectorOpen] = useState(false);
 
   // Modal mode state
-  const isOverlayMode = mode === "modal" || mode === "sheet";
+  const isOverlayMode = normalizePresentation(mode) !== "inline";
   const [uncontrolledModalVisible, setUncontrolledModalVisible] = useState(defaultVisible);
   const isModalVisible = controlledVisible !== undefined ? controlledVisible : uncontrolledModalVisible;
   const [draftDate, setDraftDate] = useState<Date | null>(activeSelectedDate);

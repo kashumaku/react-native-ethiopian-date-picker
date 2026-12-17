@@ -10,10 +10,10 @@ import {
   type EthiopianDateRange,
   type EthiopianLocale,
   type EthiopianTime,
+  type PickerPresentation,
 } from "./src";
 import { InlineCalendarScreen } from "./demo/InlineCalendarScreen";
 
-type Mode = "sheet" | "modal" | "inline";
 type PickerType = "grad" | "exp" | "startTime" | null;
 type Screen = "demo" | "inlineCalendar";
 
@@ -41,7 +41,7 @@ const darkTheme = {
 };
 
 export default function App() {
-  const [mode, setMode] = useState<Mode>("modal");
+  const [mode, setMode] = useState<PickerPresentation>("dialog");
   const [locale, setLocale] = useState<EthiopianLocale>("am");
   const [calendarSystem, setCalendarSystem] = useState<"EC" | "GC">("GC");
   const [isDark, setIsDark] = useState(false);
@@ -60,6 +60,8 @@ export default function App() {
 
   // Form Fields
   const [gradDate, setGradDate] = useState<Date | null>(null);
+  const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(false);
+  const [bottomSheetDate, setBottomSheetDate] = useState<Date | null>(null);
   const [expRange, setExpRange] = useState<EthiopianDateRange>({
     startDate: null,
     endDate: null,
@@ -85,6 +87,39 @@ export default function App() {
   const textColor = isDark ? "#FAFAFA" : "#09090B";
   const mutedColor = isDark ? "#A1A1AA" : "#71717A";
   const borderLineColor = isDark ? "#27272A" : "#E4E4E7";
+  const renderLaunchButton = ({
+    icon,
+    title,
+    subtitle,
+    accessibilityLabel,
+    onPress,
+  }: {
+    icon: string;
+    title: string;
+    subtitle: string;
+    accessibilityLabel: string;
+    onPress: () => void;
+  }) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.launchButton,
+        { borderColor: "#01848a", opacity: pressed ? 0.7 : 1 },
+      ]}
+    >
+      <Text style={styles.leadingFieldIcon}>{icon}</Text>
+      <View style={styles.launchButtonBody}>
+        <Text style={styles.launchButtonTitle}>{title}</Text>
+        <Text style={[styles.launchButtonSubtitle, { color: mutedColor }]} numberOfLines={1}>
+          {subtitle}
+        </Text>
+      </View>
+      <Text style={styles.launchButtonChevron}>›</Text>
+    </Pressable>
+  );
+
   const renderCalendarToggle = () => (
     <Pressable
       accessibilityRole="button"
@@ -193,25 +228,56 @@ export default function App() {
           </Pressable>
         </View>
 
-        {/* Opens the inline calendar screen */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={isAm ? "የቀን መቁጠሪያ ክፈት" : "Open inline calendar"}
-          onPress={() => {
-            setActivePicker(null);
-            setScreen("inlineCalendar");
-          }}
-          style={({ pressed }) => [
-            styles.inlineCalendarButton,
-            { borderColor: "#01848a", opacity: pressed ? 0.7 : 1 },
-          ]}
-        >
-          <Text style={styles.leadingFieldIcon}>📅</Text>
-          <Text style={styles.inlineCalendarButtonText}>
-            {isAm ? "የቀን መቁጠሪያ" : "Inline Calendar"}
-          </Text>
-          <Text style={styles.inlineCalendarChevron}>›</Text>
-        </Pressable>
+        {/* Other ways to present the picker */}
+        <Text style={[styles.label, { color: mutedColor }]}>
+          {isAm ? "ሌሎች የአቀራረብ ዓይነቶች" : "MORE PRESENTATIONS"}
+        </Text>
+        <View style={styles.launchButtons}>
+          {renderLaunchButton({
+            icon: "📅",
+            title: isAm ? "የቀን መቁጠሪያ" : "Inline Calendar",
+            subtitle: isAm ? "በገጹ ውስጥ የተካተተ" : "Embedded in its own screen",
+            accessibilityLabel: isAm ? "የቀን መቁጠሪያ ክፈት" : "Open inline calendar",
+            onPress: () => {
+              setActivePicker(null);
+              setScreen("inlineCalendar");
+            },
+          })}
+          {renderLaunchButton({
+            icon: "🗓️",
+            title: isAm ? "ከታች የሚወጣ መምረጫ" : "Bottom Sheet",
+            subtitle: bottomSheetDate
+              ? formatSelectedDate(bottomSheetDate)
+              : isAm
+                ? "ከማያ ገጹ ግርጌ ይከፈታል"
+                : "Slides up from the bottom of the screen",
+            accessibilityLabel: isAm ? "ከታች የሚወጣ መምረጫ ክፈት" : "Open bottom sheet date picker",
+            onPress: () => {
+              setActivePicker(null);
+              setIsBottomSheetOpen(true);
+            },
+          })}
+        </View>
+
+        {/* Bottom sheet date picker */}
+        {isBottomSheetOpen && (
+          <EthiopianDatePicker
+            mode="bottomSheet"
+            visible
+            title={isAm ? "ቀን ይምረጡ" : "Select a date"}
+            value={bottomSheetDate}
+            locale={locale}
+            calendarSystem={calendarSystem}
+            onCalendarSystemChange={setCalendarSystem}
+            theme={themeConfig}
+            showTodayButton
+            onChange={(d) => {
+              setBottomSheetDate(d);
+              setIsBottomSheetOpen(false);
+            }}
+            onClose={() => setIsBottomSheetOpen(false)}
+          />
+        )}
 
         {/* Inline Picker View (when inline mode active) */}
         {mode === "inline" && activePicker && (
@@ -385,17 +451,19 @@ const styles = StyleSheet.create({
   placeholderText: { color: "#A1A1AA", fontWeight: "400" },
   fieldIcon: { fontSize: 18, marginLeft: 8 },
   leadingFieldIcon: { fontSize: 18, marginRight: 8 },
-  inlineCalendarButton: {
+  launchButtons: { gap: 12 },
+  launchButton: {
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1.5,
     borderRadius: 12,
-    paddingVertical: 14,
+    paddingVertical: 12,
     paddingHorizontal: 16,
-    marginTop: 8,
   },
-  inlineCalendarButtonText: { flex: 1, fontSize: 16, fontWeight: "700", color: "#01848a" },
-  inlineCalendarChevron: { fontSize: 22, fontWeight: "600", color: "#01848a", marginTop: -2 },
+  launchButtonBody: { flex: 1, gap: 2 },
+  launchButtonTitle: { fontSize: 16, fontWeight: "700", color: "#01848a" },
+  launchButtonSubtitle: { fontSize: 13 },
+  launchButtonChevron: { fontSize: 22, fontWeight: "600", color: "#01848a", marginTop: -2 },
   inlineBox: { marginTop: 12, alignItems: "center" },
   inlineTitle: { fontSize: 14, fontWeight: "700", color: "#09090B", marginBottom: 12 },
 });

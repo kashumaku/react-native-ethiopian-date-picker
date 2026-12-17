@@ -205,7 +205,7 @@ describe("EthiopianTimePicker Component", () => {
       tree = ReactTestRenderer.create(
         <EthiopianTimePicker
           pickerStyle="grid"
-          mode="modal"
+          mode="dialog"
           visible={true}
           defaultValue={{ hours: 10, minutes: 0 }}
           onChange={handleChange}
@@ -241,7 +241,7 @@ describe("EthiopianTimePicker Component", () => {
       tree = ReactTestRenderer.create(
         <EthiopianTimePicker
           pickerStyle="grid"
-          mode="sheet"
+          mode="bottomSheet"
           visible={true}
           defaultValue={{ hours: 8, minutes: 15 }}
           onChange={handleChange}
@@ -267,7 +267,7 @@ describe("EthiopianTimePicker Component", () => {
         <EthiopianTimePicker
           pickerStyle="grid"
           ref={ref}
-          mode="modal"
+          mode="dialog"
           defaultValue={{ hours: 9, minutes: 0 }}
           testID="eth-time"
         />,

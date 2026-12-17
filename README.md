@@ -6,7 +6,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
 [![Expo Ready](https://img.shields.io/badge/Expo-Compatible-green.svg)](https://expo.dev/)
 
-A modern, production-ready, fully accessible Ethiopian calendar date picker for **React Native** and **Expo**. Built with TypeScript, zero external dependencies, robust Julian Day Number (JDN) astronomical mathematics, full Amharic and English localization, rich theming, inline/modal presentation modes, and a headless hook for completely bespoke UI.
+A modern, production-ready, fully accessible Ethiopian calendar date picker for **React Native** and **Expo**. Built with TypeScript, zero external dependencies, robust Julian Day Number (JDN) astronomical mathematics, full Amharic and English localization, rich theming, inline, dialog and bottom-sheet presentations, and a headless hook for completely bespoke UI.
 
 ---
 
@@ -38,7 +38,7 @@ A modern, production-ready, fully accessible Ethiopian calendar date picker for 
 - 🕒 **Slider Time Picker** — A large `HH : MM` display whose hour and minute boxes switch between an hour slider and a minute slider, with −/+ buttons for exact steps. Any minute from 00 to 59 can be selected; grid and stepper layouts are also available.
 - 🌐 **Built-in English & Amharic (አማርኛ)** — Native Amharic script and English month/weekday names, labels, and formats.
 - 🎨 **Deeply Customizable Theming** — Seamless light/dark modes, custom color palettes, surface styling, and custom border radiuses.
-- 🪟 **Inline & Modal Modes** — Display directly embedded inside your view hierarchy or present as a modal dialog with confirmation workflows.
+- 🪟 **Inline, Dialog & Bottom Sheet** — Embed the picker in your layout, or present it as a centered dialog or a bottom sheet with Cancel/Confirm actions.
 - 🪝 **Headless Hook (`useEthiopianDatePicker`)** — Complete UI freedom! Use our reactive state engine to build custom layouts, dropdowns, wheel pickers, or custom grids.
 - 🚫 **Flexible Date Constraints** — Enforce `minimumDate`, `maximumDate`, disabled date arrays, or dynamic predicate functions `(date: Date) => boolean`.
 - 📝 **Date Formatter Utility** — Flexible `formatEthiopianDate` and `formatEthiopianDateRange` with preset formats and custom pattern tokens.
@@ -113,14 +113,14 @@ const styles = StyleSheet.create({
 
 ---
 
-### 2. Modal Dialog Mode
+### 2. Dialog Presentation
 
 ```tsx
 import React, { useState } from "react";
 import { View, Button, Text } from "react-native";
 import { EthiopianDatePicker, formatEthiopianDate } from "react-native-ethiopian-date-picker";
 
-export default function ModalExample() {
+export default function DialogExample() {
   const [date, setDate] = useState<Date>(new Date());
   const [visible, setVisible] = useState(false);
 
@@ -133,7 +133,7 @@ export default function ModalExample() {
       <Button title="Open Ethiopian Date Picker" onPress={() => setVisible(true)} />
 
       <EthiopianDatePicker
-        mode="modal"
+        mode="dialog"
         visible={visible}
         value={date}
         locale="am"
@@ -207,7 +207,7 @@ Simply pass `locale="am"`:
 
 ### Gregorian and Ethiopian calendar tabs
 
-The picker starts in Gregorian mode (`"GC"`) and includes full-width header tabs for switching between calendars. `calendarSystem` accepts `"EC"`/`"GC"` and the descriptive aliases `"ethiopian"`/`"gregorian"`. Gregorian mode uses English calendar labels and default modal actions (`Cancel` and `Confirm`) regardless of the `locale` setting. The selected value and callbacks remain JavaScript `Date` objects in either mode. In the demo form, the `GC`/`EC` control in each date input switches both date pickers and reformats the displayed date or range in the selected calendar. To control the picker tab, pass `calendarSystem` and update it in `onCalendarSystemChange`:
+The picker starts in Gregorian mode (`"GC"`) and includes full-width header tabs for switching between calendars. `calendarSystem` accepts `"EC"`/`"GC"` and the descriptive aliases `"ethiopian"`/`"gregorian"`. Gregorian mode uses English calendar labels and default dialog actions (`Cancel` and `Confirm`) regardless of the `locale` setting. The selected value and callbacks remain JavaScript `Date` objects in either mode. In the demo form, the `GC`/`EC` control in each date input switches both date pickers and reformats the displayed date or range in the selected calendar. To control the picker tab, pass `calendarSystem` and update it in `onCalendarSystemChange`:
 
 ```tsx
 const [calendarSystem, setCalendarSystem] = useState<"EC" | "GC">("GC");
@@ -288,11 +288,11 @@ export function RefExample() {
   return (
     <View>
       <Button title="Jump to Today" onPress={() => pickerRef.current?.goToToday?.()} />
-      <Button title="Open Modal" onPress={() => pickerRef.current?.open?.()} />
+      <Button title="Open Dialog" onPress={() => pickerRef.current?.open?.()} />
 
       <EthiopianDatePicker
         ref={pickerRef}
-        mode="modal"
+        mode="dialog"
         defaultValue={new Date()}
       />
     </View>
@@ -461,9 +461,9 @@ export function TimePickerExample() {
         Selected: {formatEthiopianTime(time, { locale: "am", useEthiopianConvention: true })}
       </Text>
 
-      {/* Bottom Sheet Mode with Ethiopian Convention */}
+      {/* Bottom sheet with Ethiopian time convention */}
       <EthiopianTimePicker
-        mode="sheet"
+        mode="bottomSheet"
         visible={true}
         value={time}
         useEthiopianConvention={true}
@@ -493,19 +493,19 @@ export function TimePickerExample() {
 | `locale` | `"en" \| "am"` | `"en"` | Language locale for month names, weekdays, and buttons. |
 | `calendarSystem` | `"EC" \| "GC" \| "ethiopian" \| "gregorian"` | `"GC"` | Active calendar shown in the header and calendar grid. The header tabs can change it. |
 | `onCalendarSystemChange` | `(calendar: "EC" \| "GC") => void` | `undefined` | Called with `"EC"` or `"GC"` when the user selects a calendar tab. Use with `calendarSystem` for controlled state. |
-| `mode` | `"inline" \| "modal" \| "sheet"` | `"inline"` | Display mode: embedded in page, center modal dialog, or bottom sheet. |
-| `defaultVisible` | `boolean` | `false` | Initial visibility state for modal/sheet mode when uncontrolled. |
-| `visible` | `boolean` | `undefined` | Controls modal/sheet visibility when `mode="modal"` or `mode="sheet"`. |
-| `onOpen` | `() => void` | `undefined` | Fired when modal/sheet opens. |
-| `onClose` | `() => void` | `undefined` | Fired when modal/sheet closes or is cancelled. |
+| `mode` | `"inline" \| "dialog" \| "bottomSheet"` | `"inline"` | How the picker is presented: embedded in your layout, a centered dialog, or a bottom sheet. `"modal"` and `"sheet"` still work as deprecated aliases. |
+| `defaultVisible` | `boolean` | `false` | Initial visibility of the dialog or bottom sheet when uncontrolled. |
+| `visible` | `boolean` | `undefined` | Controls visibility when `mode="dialog"` or `mode="bottomSheet"`. |
+| `onOpen` | `() => void` | `undefined` | Fired when the dialog or bottom sheet opens. |
+| `onClose` | `() => void` | `undefined` | Fired when the dialog or bottom sheet closes or is cancelled. |
 | `minimumDate` | `Date` | `undefined` | Minimum selectable Gregorian date. |
 | `maximumDate` | `Date` | `undefined` | Maximum selectable Gregorian date. |
 | `disabledDates` | `Date[] \| ((date: Date) => boolean)` | `undefined` | Specific dates or dynamic predicate to disable. |
 | `showTodayButton`| `boolean` | `false` | Whether to display the "Today" shortcut button. |
 | `todayButtonText`| `string` | `"Today"` / `"ዛሬ"` | Custom label for the today button. |
-| `title` | `string` | `undefined` | Optional modal/sheet header title. The title row is omitted when not provided. |
-| `confirmText` | `string` | `"Confirm"` / `"አረጋግጥ"` | Modal confirm button label. |
-| `cancelText` | `string` | `"Cancel"` / `"ይቅር"` | Modal cancel button label. |
+| `title` | `string` | `undefined` | Optional dialog/bottom sheet title. The title row is omitted when not provided. |
+| `confirmText` | `string` | `"Confirm"` / `"አረጋግጥ"` | Dialog/bottom sheet confirm button label. |
+| `cancelText` | `string` | `"Cancel"` / `"ይቅር"` | Dialog/bottom sheet cancel button label. |
 | `theme` | `EthiopianDatePickerTheme` | `defaultTheme` | Color and styling theme overrides. |
 | `minYear` | `number` | `1900` | Minimum year allowed in the month/year selector. |
 | `maxYear` | `number` | `2100` | Maximum year allowed in the month/year selector. |
@@ -522,19 +522,19 @@ export function TimePickerExample() {
 | `value` | `Date \| EthiopianTime` | `undefined` | Controlled time value. |
 | `defaultValue` | `Date \| EthiopianTime` | `Current Time` | Initial uncontrolled time value. |
 | `onChange` | `(time: EthiopianTime, date: Date) => void` | `undefined` | Callback fired when time is changed/confirmed. |
-| `mode` | `"inline" \| "modal" \| "sheet"` | `"inline"` | Display presentation: inline, modal dialog, or bottom sheet. |
+| `mode` | `"inline" \| "dialog" \| "bottomSheet"` | `"inline"` | How the picker is presented: inline, a centered dialog, or a bottom sheet. `"modal"` and `"sheet"` still work as deprecated aliases. |
 | `pickerStyle` | `"slider" \| "grid" \| "stepper"` | `"slider"` | Choose hour/minute sliders, a chip grid, or up/down steppers. `"clock"` is deprecated and renders the slider layout. |
 | `is24Hour` | `boolean` | `false` | Enables 24-hour time format (00:00 to 23:59). |
 | `useEthiopianConvention` | `boolean` | `false` | Traditional 12-hour solar day cycle starting at sunrise (~6 AM). |
 | `minuteInterval` | `number` | `1` (slider) / `5` (grid, stepper) | Minute step: 1, 5, 10, 15, or 30 minutes. |
 | `locale` | `"en" \| "am"` | `"en"` | Language locale for time period labels (ጠዋት, ከሰዓት, ማታ, ሌሊት). |
-| `visible` | `boolean` | `undefined` | Controls modal/sheet visibility. |
+| `visible` | `boolean` | `undefined` | Controls dialog/bottom sheet visibility. |
 | `defaultVisible` | `boolean` | `false` | Initial visibility state when uncontrolled. |
-| `onOpen` | `() => void` | `undefined` | Fired when modal/sheet opens. |
-| `onClose` | `() => void` | `undefined` | Fired when modal/sheet closes. |
-| `title` | `string` | `undefined` | Optional modal/sheet title; the heading is omitted when not provided. |
-| `confirmText` | `string` | `"Confirm"` / `"አረጋግጥ"` | Modal/sheet confirm button text. |
-| `cancelText` | `string` | `"Cancel"` / `"ይቅር"` | Modal/sheet cancel button text. |
+| `onOpen` | `() => void` | `undefined` | Fired when the dialog or bottom sheet opens. |
+| `onClose` | `() => void` | `undefined` | Fired when the dialog or bottom sheet closes. |
+| `title` | `string` | `undefined` | Optional dialog/bottom sheet title; the heading is omitted when not provided. |
+| `confirmText` | `string` | `"Confirm"` / `"አረጋግጥ"` | Dialog/bottom sheet confirm button text. |
+| `cancelText` | `string` | `"Cancel"` / `"ይቅር"` | Dialog/bottom sheet cancel button text. |
 | `theme` | `EthiopianDatePickerTheme` | `defaultTheme` | Color and styling theme overrides. |
 | `disabled` | `boolean` | `false` | Disables user interaction. |
 | `testID` | `string` | `"eth-time-picker"` | Automation test ID prefix. |
@@ -561,11 +561,11 @@ export function TimePickerExample() {
 | `todayButtonTextColor` | `string` | `"#01848a"` | Text color for the Today shortcut button. |
 | `disabledTextColor` | `string` | `"#D1D5DB"` | Text color for disabled date cells. |
 | `disabledBackgroundColor` | `string` | `"transparent"`| Background for disabled date cells. |
-| `borderColor` | `string` | `"#E5E7EB"` | Color of the divider lines (under the weekday names, above the footer and modal buttons). The calendar container itself has no border; pass `style={{ borderWidth: 1, borderColor: "…" }}` if you want one. |
+| `borderColor` | `string` | `"#E5E7EB"` | Color of the divider lines (under the weekday names, above the footer and dialog buttons). The calendar container itself has no border; pass `style={{ borderWidth: 1, borderColor: "…" }}` if you want one. |
 | `headerTextColor` | `string` | `"#111827"` | Text color for month & year header. |
 | `weekdayTextColor` | `string` | `"#6B7280"` | Text color for column weekday labels. |
-| `confirmButtonColor` | `string` | `"#01848a"` | Modal confirmation button color. |
-| `cancelButtonColor` | `string` | `"#6B7280"` | Modal cancel button color. |
+| `confirmButtonColor` | `string` | `"#01848a"` | Dialog/bottom sheet confirm button color. |
+| `cancelButtonColor` | `string` | `"#6B7280"` | Dialog/bottom sheet cancel button color. |
 | `borderRadius` | `number` | `16` | Border radius for container and cells. |
 
 ---

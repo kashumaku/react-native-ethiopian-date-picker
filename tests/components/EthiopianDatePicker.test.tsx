@@ -311,7 +311,7 @@ describe("EthiopianDatePicker Component", () => {
       tree = ReactTestRenderer.create(
         <EthiopianDatePicker
           calendarSystem="EC"
-          mode="modal"
+          mode="dialog"
           visible={true}
           value={sampleDate}
           onChange={handleChange}
@@ -350,7 +350,7 @@ describe("EthiopianDatePicker Component", () => {
       tree = ReactTestRenderer.create(
         <EthiopianDatePicker
           calendarSystem="EC"
-          mode="modal"
+          mode="dialog"
           visible={true}
           value={sampleDate}
           onChange={handleChange}
@@ -381,7 +381,7 @@ describe("EthiopianDatePicker Component", () => {
       tree = ReactTestRenderer.create(
         <EthiopianDatePicker
           calendarSystem="EC"
-          mode="modal"
+          mode="dialog"
           defaultVisible={true}
           value={sampleDate}
           testID="eth-picker"
@@ -401,7 +401,7 @@ describe("EthiopianDatePicker Component", () => {
         <EthiopianDatePicker
           calendarSystem="EC"
           ref={ref}
-          mode="modal"
+          mode="dialog"
           value={sampleDate}
           testID="eth-picker"
         />,
@@ -429,7 +429,7 @@ describe("EthiopianDatePicker Component", () => {
       tree = ReactTestRenderer.create(
         <EthiopianDatePicker
           calendarSystem="EC"
-          mode="sheet"
+          mode="bottomSheet"
           visible={true}
           value={sampleDate}
           testID="eth-picker"
@@ -453,7 +453,7 @@ describe("EthiopianDatePicker Component", () => {
       tree = ReactTestRenderer.create(
         <EthiopianDatePicker
           calendarSystem="EC"
-          mode="sheet"
+          mode="bottomSheet"
           visible={true}
           value={sampleDate}
           onChange={handleChange}
@@ -490,7 +490,7 @@ describe("EthiopianDatePicker Component", () => {
       tree = ReactTestRenderer.create(
         <EthiopianDatePicker
           calendarSystem="EC"
-          mode="sheet"
+          mode="bottomSheet"
           visible={true}
           value={sampleDate}
           onChange={handleChange}
@@ -523,7 +523,7 @@ describe("EthiopianDatePicker Component", () => {
         <EthiopianDatePicker
           calendarSystem="EC"
           ref={ref}
-          mode="sheet"
+          mode="bottomSheet"
           value={sampleDate}
           testID="eth-picker"
         />,
@@ -589,7 +589,7 @@ describe("EthiopianDatePicker Component", () => {
       act(() => {
         tree = ReactTestRenderer.create(
           <EthiopianDatePicker
-            mode="modal"
+            mode="dialog"
             visible={true}
             value={sampleDate}
             onChange={handleChange}
@@ -643,7 +643,7 @@ describe("EthiopianDatePicker Component", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker mode="modal" visible value={sampleDate} testID="eth-picker" />,
+        <EthiopianDatePicker mode="dialog" visible value={sampleDate} testID="eth-picker" />,
       );
     });
     expect(tree.root.findByProps({ testID: "eth-picker-modal" }).props.animationType).toBe("fade");
@@ -661,5 +661,36 @@ describe("EthiopianDatePicker Component", () => {
     );
     const flat = Object.assign({}, ...[container.props.style].flat(Infinity).filter(Boolean));
     expect(flat.borderWidth ?? 0).toBe(0);
+  });
+
+  describe("presentation modes", () => {
+    const renderWith = (mode: any) => {
+      let tree: any;
+      act(() => {
+        tree = ReactTestRenderer.create(
+          <EthiopianDatePicker mode={mode} visible value={sampleDate} testID="eth-picker" />,
+        );
+      });
+      return tree.root;
+    };
+    const hasSheetHandle = (root: any) =>
+      root.findAll((n: any) => n.props.testID === "eth-picker-sheet-handle").length > 0;
+
+    it.each([
+      ["dialog", false],
+      ["bottomSheet", true],
+      ["modal", false], // deprecated alias of "dialog"
+      ["sheet", true], // deprecated alias of "bottomSheet"
+    ])("mode=%s shows an overlay (bottom sheet: %s)", (mode, isSheet) => {
+      const root = renderWith(mode);
+      expect(root.findByProps({ testID: "eth-picker-modal" })).toBeTruthy();
+      expect(root.findByProps({ testID: "eth-picker-confirm-btn" })).toBeTruthy();
+      expect(hasSheetHandle(root)).toBe(isSheet);
+    });
+
+    it("renders inline without an overlay", () => {
+      const root = renderWith("inline");
+      expect(() => root.findByProps({ testID: "eth-picker-modal" })).toThrow();
+    });
   });
 });

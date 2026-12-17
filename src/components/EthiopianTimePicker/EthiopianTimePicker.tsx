@@ -16,6 +16,7 @@ import {
 } from "../../calendar/time";
 import { getLocalization } from "../../localization";
 import { TimeSlider } from "./TimeSlider";
+import { normalizePresentation } from "../../utils/presentation";
 import type {
   EthiopianLocale,
   EthiopianTime,
@@ -240,7 +241,8 @@ export const EthiopianTimePicker = forwardRef<EthiopianTimePickerRef, EthiopianT
       setTime: setTimeImperative,
     }));
 
-    const isOverlayMode = mode === "modal" || mode === "sheet";
+    const presentation = normalizePresentation(mode);
+    const isOverlayMode = presentation !== "inline";
     const currentHours = isOverlayMode ? draftHours : activeTime.hours;
     const currentMinutes = isOverlayMode ? draftMinutes : activeTime.minutes;
 
@@ -649,11 +651,11 @@ export const EthiopianTimePicker = forwardRef<EthiopianTimePickerRef, EthiopianT
       </View>
     );
 
-    if (mode === "modal" || mode === "sheet") {
+    if (presentation !== "inline") {
       return (
         <DatePickerModal
           visible={isModalVisible}
-          presentationMode={mode}
+          presentationMode={presentation}
           onClose={closeModal}
           onConfirm={handleConfirm}
           title={title}
