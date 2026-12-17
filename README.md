@@ -35,7 +35,7 @@ A modern, production-ready, fully accessible Ethiopian calendar date picker for 
 - 🔁 **Gregorian & Ethiopian Calendar Tabs** — Switch calendar systems in the picker header while keeping selection values as standard JavaScript `Date` objects.
 - 🔄 **Bidirectional Date Conversion** — Convert effortlessly between standard JavaScript `Date` (Gregorian) and Ethiopian date representations (`{ year, month, day }`).
 - ↔️ **Date Range Picker (`selectionType="range"`)** — Seamlessly select start and end date ranges with continuous ribbon highlighting.
-- 🕒 **Dual-Ring Time Picker** — Select hours on the inner dial and minutes on the outer dial, with five-minute steps by default and AM/PM controls beside the time display.
+- 🕒 **Grid Time Picker** — A large `HH : MM` display whose hour and minute boxes switch between an hour grid and a minute grid, a segmented AM/PM (or Ethiopian period) bar, and a full 00–23 hour grid in 24-hour mode.
 - 🌐 **Built-in English & Amharic (አማርኛ)** — Native Amharic script and English month/weekday names, labels, and formats.
 - 🎨 **Deeply Customizable Theming** — Seamless light/dark modes, custom color palettes, surface styling, and custom border radiuses.
 - 🪟 **Inline & Modal Modes** — Display directly embedded inside your view hierarchy or present as a modal dialog with confirmation workflows.
@@ -436,7 +436,7 @@ const grid = getEthiopianMonthGrid(2019, 1);
 
 ### Ethiopian Time Picker (`<EthiopianTimePicker />`)
 
-The default clock face shows both selectors together: hours from 1–12 on the inner ring and minutes on the outer ring. The default minute interval is five minutes (`00`, `05`, … `55`). The hour and minute hands point to their selected values, and the AM/PM choices appear vertically beside the time display. `minuteInterval` can adjust the minute steps. Set `pickerStyle="stepper"` to use the alternative digital stepper layout.
+The default grid layout shows the selected time in a large `HH : MM` display, a segmented period bar (AM/PM, or morning/afternoon/evening/night with `useEthiopianConvention`), and one grid of tappable chips at a time: hours (1–12, or 00–23 when `is24Hour`) or minutes. Tap the hour or minute box in the display to switch grids; picking an hour moves on to the minute grid automatically. The default minute interval is five minutes (`00`, `05`, … `55`); `minuteInterval` changes the minute chips, and with `minuteInterval={1}` the grid shows every fifth minute plus `−1`/`+1` buttons. In Ethiopian mode, tapping an hour selects the period in which that hour occurs (for example, 7 ሰዓት during the day is 13:00 in the afternoon). Set `pickerStyle="stepper"` to use the alternative up/down stepper layout.
 
 The picker supports standard 12-hour, 24-hour, and traditional Ethiopian 12-hour solar day cycle (where sunrise at 6:00 AM Gregorian is 12:00 morning in Ethiopian time):
 
@@ -521,10 +521,10 @@ export function TimePickerExample() {
 | `defaultValue` | `Date \| EthiopianTime` | `Current Time` | Initial uncontrolled time value. |
 | `onChange` | `(time: EthiopianTime, date: Date) => void` | `undefined` | Callback fired when time is changed/confirmed. |
 | `mode` | `"inline" \| "modal" \| "sheet"` | `"inline"` | Display presentation: inline, modal dialog, or bottom sheet. |
-| `pickerStyle` | `"clock" \| "stepper"` | `"clock"` | Choose the dual-ring clock dial or a split digital stepper layout. In clock mode, the inner ring selects hours and the outer ring selects minutes. |
+| `pickerStyle` | `"grid" \| "stepper"` | `"grid"` | Choose the hour/minute chip grid or the up/down stepper layout. `"clock"` is deprecated and renders the grid. |
 | `is24Hour` | `boolean` | `false` | Enables 24-hour time format (00:00 to 23:59). |
 | `useEthiopianConvention` | `boolean` | `false` | Traditional 12-hour solar day cycle starting at sunrise (~6 AM). |
-| `minuteInterval` | `number` | `5` | Minute dial and stepper interval (1, 5, 10, 15, or 30 minutes). |
+| `minuteInterval` | `number` | `5` | Minute grid and stepper interval (1, 5, 10, 15, or 30 minutes). |
 | `locale` | `"en" \| "am"` | `"en"` | Language locale for time period labels (ጠዋት, ከሰዓት, ማታ, ሌሊት). |
 | `visible` | `boolean` | `undefined` | Controls modal/sheet visibility. |
 | `defaultVisible` | `boolean` | `false` | Initial visibility state when uncontrolled. |

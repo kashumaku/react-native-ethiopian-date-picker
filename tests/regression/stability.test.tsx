@@ -12,7 +12,9 @@ describe("parent re-renders and controlled props", () => {
     const ts = new Date(2026, 8, 25).getTime(); // 15 Meskerem 2019
     let tree: any;
     // Parent creates a new Date instance on every render (common pattern).
-    const render = () => <EthiopianDatePicker calendarSystem="EC" value={new Date(ts)} testID="eth-picker" />;
+    const render = () => (
+      <EthiopianDatePicker calendarSystem="EC" value={new Date(ts)} testID="eth-picker" />
+    );
     act(() => {
       tree = ReactTestRenderer.create(render());
     });
@@ -35,7 +37,8 @@ describe("parent re-renders and controlled props", () => {
         endDate: null,
       });
       return (
-        <EthiopianDatePicker calendarSystem="EC"
+        <EthiopianDatePicker
+          calendarSystem="EC"
           selectionType="range"
           selectedRange={{ startDate: range.startDate, endDate: range.endDate }}
           onRangeChange={setRange}
@@ -71,6 +74,7 @@ describe("parent re-renders and controlled props", () => {
   it("keeps an unconfirmed time draft when the parent re-renders with an equal value object", () => {
     const render = () => (
       <EthiopianTimePicker
+        pickerStyle="grid"
         mode="modal"
         visible
         value={{ hours: 9, minutes: 30 }}
@@ -82,6 +86,9 @@ describe("parent re-renders and controlled props", () => {
       tree = ReactTestRenderer.create(render());
     });
     const root = tree.root;
+    act(() => {
+      root.findByProps({ testID: "eth-time-minutes-segment" }).props.onPress();
+    });
     act(() => {
       root.findByProps({ testID: "eth-time-minute-45" }).props.onPress();
     });
@@ -98,7 +105,11 @@ describe("parent re-renders and controlled props", () => {
     expect(() => {
       act(() => {
         ReactTestRenderer.create(
-          <EthiopianTimePicker {...({ minuteInterval: 0 } as any)} testID="eth-time" />,
+          <EthiopianTimePicker
+            pickerStyle="grid"
+            {...({ minuteInterval: 0 } as any)}
+            testID="eth-time"
+          />,
         );
       });
     }).not.toThrow();

@@ -282,10 +282,15 @@ export type EthiopianTimePickerProps = {
   onChange?: (time: EthiopianTime, date: Date) => void;
   locale?: EthiopianLocale;
   mode?: "inline" | "modal" | "sheet";
-  /** Visual time selection design. Defaults to the concentric clock dial. */
-  pickerStyle?: "clock" | "stepper";
+  /**
+   * Visual time selection design: `"slider"` (default) shows one slider at a time for hours or
+   * minutes, `"grid"` shows tappable hour/minute chips, `"stepper"` shows up/down steppers.
+   * `"clock"` is deprecated (the dial was retired) and renders the slider layout.
+   */
+  pickerStyle?: "slider" | "grid" | "stepper" | "clock";
   is24Hour?: boolean;
   useEthiopianConvention?: boolean;
+  /** Minute step. Defaults to 1 for the slider layout and 5 for grid/stepper. */
   minuteInterval?: 1 | 5 | 10 | 15 | 30;
   defaultVisible?: boolean;
   visible?: boolean;
