@@ -6,15 +6,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
 [![Expo Ready](https://img.shields.io/badge/Expo-Compatible-green.svg)](https://expo.dev/)
 
-A modern, production-ready, fully accessible Ethiopian calendar date picker for **React Native** and **Expo**. Built with TypeScript, zero external dependencies, robust Julian Day Number (JDN) astronomical mathematics, full Amharic and English localization, rich theming, inline, dialog and bottom-sheet presentations, and a headless hook for completely bespoke UI.
-
----
-
-## Demo
-
-[▶ Watch the demo video](https://raw.githubusercontent.com/kashumaku/react-native-ethiopian-date-picker/master/assets/video/demo_video.mp4)
-
-### Screenshots
+Ethiopian and Gregorian date and time pickers for **React Native** and **Expo**. Written in TypeScript with no runtime dependencies: accurate Ethiopian calendar conversion, English and Amharic (አማርኛ) labels, theming, inline, dialog and bottom-sheet presentations, and a headless hook for custom UIs.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/kashumaku/react-native-ethiopian-date-picker/master/assets/screenshots/inline-calendar.png" alt="Inline calendar: selected date in Gregorian and Ethiopian, Gregorian/Ethiopian switch, month navigation and day grid" width="260" />
@@ -22,373 +14,264 @@ A modern, production-ready, fully accessible Ethiopian calendar date picker for 
   <img src="https://raw.githubusercontent.com/kashumaku/react-native-ethiopian-date-picker/master/assets/screenshots/time-picker-dialog.png" alt="Time picker dialog: large time display, AM/PM switch and minute slider with minus and plus buttons" width="260" />
 </p>
 
+## Contents
+
+- [Features](#features)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Guides](#guides) — calendars, dialogs and bottom sheets, ranges, Amharic, limits, theming, refs, time picker, formatting, conversion, headless hook
+- [API reference](#api-reference)
+- [Upgrading from 1.x](#upgrading-from-1x)
+- [Ethiopian calendar overview](#ethiopian-calendar-overview)
+- [Contributing](#contributing) · [License](#license)
+
 ---
 
 ## Features
 
-- 📅 **Accurate Ethiopian Calendar Math** — Full support for all 13 months (Meskerem through Pagumen), precise leap year handling (Pagumen 5/6 days), and Julian Day Number (JDN) conversions.
-- 🔁 **Dual-Date Calendar** — The selected date appears at the top in both calendars (optionally under every day too), and a Gregorian/Ethiopian switch changes the main calendar. Values stay standard JavaScript `Date` objects.
-- 🔄 **Bidirectional Date Conversion** — Convert effortlessly between standard JavaScript `Date` (Gregorian) and Ethiopian date representations (`{ year, month, day }`).
-- ↔️ **Date Range Picker (`selectionType="range"`)** — Seamlessly select start and end date ranges with continuous ribbon highlighting.
-- 🕒 **Slider Time Picker** — A large `HH : MM` display whose hour and minute boxes switch between an hour slider and a minute slider, with −/+ buttons for exact steps. Any minute from 00 to 59 can be selected; grid and stepper layouts are also available.
-- 🌐 **Built-in English & Amharic (አማርኛ)** — Native Amharic script and English month/weekday names, labels, and formats.
-- 🎨 **Deeply Customizable Theming** — Seamless light/dark modes, custom color palettes, surface styling, and custom border radiuses.
-- 🪟 **Inline, Dialog & Bottom Sheet** — Embed the picker in your layout, or present it as a centered dialog or a bottom sheet with Cancel/Confirm actions.
-- 🪝 **Headless Hook (`useEthiopianDatePicker`)** — Complete UI freedom! Use our reactive state engine to build custom layouts, dropdowns, wheel pickers, or custom grids.
-- 🚫 **Flexible Date Constraints** — Enforce `minimumDate`, `maximumDate`, disabled date arrays, or dynamic predicate functions `(date: Date) => boolean`.
-- 📝 **Date Formatter Utility** — Flexible `formatEthiopianDate` and `formatEthiopianDateRange` with preset formats and custom pattern tokens.
-- ♿ **Accessible & Mobile-First** — Built with native accessibility roles, labels, and hit targets optimized for touch screens.
-- 🛡️ **Zero Runtime Dependencies & Tree-Shakeable** — Pure React Native and TypeScript. Ships with ESM, CommonJS, and TypeScript declaration maps.
+- 📅 **Accurate Ethiopian calendar** — all 13 months, Pagumen leap years (5 or 6 days) and Julian Day Number conversion, checked day by day against the ICU Ethiopic calendar from 100 to 3000 CE.
+- 🔁 **Gregorian and Ethiopian in one picker** — the selected date is shown in both calendars, and a Gregorian/Ethiopian switch changes the calendar grid. Values are always plain JavaScript `Date` objects.
+- ↔️ **Single dates and ranges** — `selectionType="range"` selects a start and end date with a continuous highlight.
+- 🕒 **Time picker** — hour and minute sliders with −/+ buttons (any minute 00–59), 12-hour, 24-hour and the traditional Ethiopian day cycle (ጠዋት, ከሰዓት, ማታ, ሌሊት). Grid and stepper layouts are also available.
+- 🪟 **Inline, dialog or bottom sheet** — embed the picker, or present it as a centered dialog or a bottom sheet with Cancel/Confirm.
+- 🌐 **English and Amharic** — month, weekday and button labels in both languages.
+- 🎨 **Theming** — one `primaryColor` restyles everything; every color can be overridden for light and dark modes.
+- 🚫 **Date limits** — `minimumDate`, `maximumDate`, a list of disabled dates, or a `(date) => boolean` predicate.
+- 📝 **Formatting** — `formatEthiopianDate`, `formatEthiopianDateRange` and `formatEthiopianTime` with presets and pattern tokens.
+- 🪝 **Headless hook** — `useEthiopianDatePicker` gives you the picker's state and actions for a fully custom UI.
+- ♿ **Accessible** — screen-reader labels announce dates in both calendars; sliders are adjustable controls; touch targets are at least 40 pt.
+- 🛡️ **No runtime dependencies** — pure React Native and TypeScript; ships ESM, CommonJS and type declarations, and is tree-shakeable.
 
 ---
 
 ## Installation
 
 ```bash
-# Using npm
 npm install react-native-ethiopian-date-picker
-
-# Using yarn
+# or
 yarn add react-native-ethiopian-date-picker
-
-# Using pnpm
+# or
 pnpm add react-native-ethiopian-date-picker
-
-# Using Expo
+# or, in an Expo project
 npx expo install react-native-ethiopian-date-picker
 ```
 
-### Peer Dependencies
-Ensure you have `react` (>= 18.0.0) and `react-native` (>= 0.70.0) installed in your project.
+Peer dependencies: `react` ≥ 18 and `react-native` ≥ 0.70. No native code — works in Expo Go.
 
 ---
 
-## Quick Start
-
-### 1. Inline Calendar (Controlled)
+## Quick start
 
 ```tsx
 import React, { useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { Text, View } from "react-native";
 import { EthiopianDatePicker, formatEthiopianDate } from "react-native-ethiopian-date-picker";
 
 export default function App() {
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [date, setDate] = useState<Date | null>(new Date());
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.label}>
-        Selected: {formatEthiopianDate(selectedDate)}
+    <View style={{ flex: 1, justifyContent: "center", padding: 20 }}>
+      <Text style={{ textAlign: "center", marginBottom: 16 }}>
+        {date ? formatEthiopianDate(date) : "No date"}
       </Text>
-
-      <EthiopianDatePicker
-        value={selectedDate}
-        onChange={(date) => setSelectedDate(date)}
-        showTodayButton
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    padding: 20,
-    backgroundColor: "#F9FAFB",
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 16,
-    textAlign: "center",
-  },
-});
-```
-
----
-
-### 2. Dialog Presentation
-
-```tsx
-import React, { useState } from "react";
-import { View, Button, Text } from "react-native";
-import { EthiopianDatePicker, formatEthiopianDate } from "react-native-ethiopian-date-picker";
-
-export default function DialogExample() {
-  const [date, setDate] = useState<Date>(new Date());
-  const [visible, setVisible] = useState(false);
-
-  return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <Text style={{ marginBottom: 12 }}>
-        Selected: {formatEthiopianDate(date, { locale: "am" })}
-      </Text>
-
-      <Button title="Open Ethiopian Date Picker" onPress={() => setVisible(true)} />
-
-      <EthiopianDatePicker
-        mode="dialog"
-        visible={visible}
-        value={date}
-        locale="am"
-        title="ቀን ይምረጡ"
-        confirmText="አረጋግጥ"
-        cancelText="ይቅር"
-        onChange={(newDate) => {
-          setDate(newDate);
-          setVisible(false);
-        }}
-        onClose={() => setVisible(false)}
-      />
+      <EthiopianDatePicker value={date} onChange={setDate} showTodayButton />
     </View>
   );
 }
 ```
 
----
-
-### 3. Date Range Picker Mode
-
-Set `selectionType="range"` to allow selecting a start date and an end date:
-
-```tsx
-import React, { useState } from "react";
-import { View, Text } from "react-native";
-import {
-  EthiopianDatePicker,
-  formatEthiopianDateRange,
-  type EthiopianDateRange,
-} from "react-native-ethiopian-date-picker";
-
-export default function RangeExample() {
-  const [range, setRange] = useState<EthiopianDateRange>({
-    startDate: null,
-    endDate: null,
-  });
-
-  return (
-    <View style={{ padding: 20 }}>
-      <Text style={{ textAlign: "center", marginBottom: 12, fontWeight: "600" }}>
-        Selected Range: {formatEthiopianDateRange(range, { locale: "am" }) || "None"}
-      </Text>
-
-      <EthiopianDatePicker
-        selectionType="range"
-        selectedRange={range}
-        onRangeChange={(newRange) => setRange(newRange)}
-        locale="am"
-      />
-    </View>
-  );
-}
-```
+The picker opens in the Gregorian calendar. Users can switch to the Ethiopian calendar from the header; `onChange` always receives a JavaScript `Date`.
 
 ---
 
-### 4. Localized in Amharic (አማርኛ)
+## Guides
 
-Simply pass `locale="am"`:
+### Gregorian and Ethiopian calendars
+
+The header shows the selected date in both calendars, plus a **Gregorian | Ethiopian** switch (ግሪጎሪያን | ኢትዮጵያዊ in Amharic) that changes the calendar grid. Switching keeps the selected day in view.
+
+- Start in the Ethiopian calendar with `calendarSystem="EC"`. It accepts `"EC"`/`"GC"` or `"ethiopian"`/`"gregorian"`.
+- To control the switch yourself, pair `calendarSystem` with `onCalendarSystemChange`:
+
+  ```tsx
+  const [calendar, setCalendar] = useState<"EC" | "GC">("EC");
+
+  <EthiopianDatePicker
+    value={date}
+    onChange={setDate}
+    calendarSystem={calendar}
+    onCalendarSystemChange={setCalendar}
+  />;
+  ```
+
+- `showSecondaryDates` also prints the other calendar's day under every day number (e.g. "Tah 1" where Tahsas begins). Screen readers always announce both dates.
+- `showSelectionHeader={false}` hides the selected-date headline and keeps only the switch.
+- The Gregorian calendar always uses English labels and the default **Cancel**/**Confirm** buttons, whatever the `locale`.
+
+### Dialog and bottom sheet
+
+Set `mode="dialog"` for a centered dialog or `mode="bottomSheet"` for a sheet at the bottom of the screen. The selection is applied when the user taps **Confirm**; **Cancel** or tapping the backdrop discards it.
 
 ```tsx
+const [date, setDate] = useState<Date>(new Date());
+const [open, setOpen] = useState(false);
+
+<Button title="Pick a date" onPress={() => setOpen(true)} />
+
 <EthiopianDatePicker
-  locale="am"
-  value={selectedDate}
-  onChange={setSelectedDate}
+  mode="bottomSheet" // or "dialog"
+  visible={open}
+  value={date}
+  onChange={(newDate) => {
+    setDate(newDate);
+    setOpen(false);
+  }}
+  onClose={() => setOpen(false)}
   showTodayButton
-  todayButtonText="ዛሬ"
-/>
+/>;
 ```
 
-### Gregorian and Ethiopian calendar tabs
+Without `visible`, the picker manages its own visibility: open it with `defaultVisible` or the ref's `open()`.
 
-The picker starts in Gregorian mode (`"GC"`). Its header shows the selected date in both calendars and a Gregorian/Ethiopian switch (ግሪጎሪያን/ኢትዮጵያዊ in Amharic) (hide the headline with `showSelectionHeader={false}`). Set `showSecondaryDates` to also print the same day in the other calendar under each day number (with the short month name where that calendar's month begins, e.g. "Tah 1"); screen readers always announce both dates. `calendarSystem` accepts `"EC"`/`"GC"` and the descriptive aliases `"ethiopian"`/`"gregorian"`. Gregorian mode uses English calendar labels and default dialog actions (`Cancel` and `Confirm`) regardless of the `locale` setting. The selected value and callbacks remain JavaScript `Date` objects in either mode. In the demo form, the `GC`/`EC` control in each date input switches both date pickers and reformats the displayed date or range in the selected calendar. To control the picker tab, pass `calendarSystem` and update it in `onCalendarSystemChange`:
+### Date ranges
 
 ```tsx
-const [calendarSystem, setCalendarSystem] = useState<"EC" | "GC">("GC");
+import { EthiopianDatePicker, formatEthiopianDateRange, type EthiopianDateRange } from "react-native-ethiopian-date-picker";
 
+const [range, setRange] = useState<EthiopianDateRange>({ startDate: null, endDate: null });
+
+<Text>{formatEthiopianDateRange(range) || "No range"}</Text>
+<EthiopianDatePicker selectionType="range" selectedRange={range} onRangeChange={setRange} />;
+```
+
+The first tap sets the start, the second sets the end; tapping a day before the start starts a new range. In a dialog or bottom sheet, `onRangeChange` fires once on **Confirm**.
+
+### Amharic
+
+Pass `locale="am"`. Labels use Amharic in the Ethiopian calendar; the Gregorian calendar stays in English.
+
+```tsx
+<EthiopianDatePicker locale="am" calendarSystem="EC" value={date} onChange={setDate} showTodayButton />
+```
+
+`todayButtonText`, `confirmText`, `cancelText` and `title` override the built-in labels (custom Confirm/Cancel text applies in the Ethiopian calendar).
+
+### Limiting selectable dates
+
+```tsx
 <EthiopianDatePicker
-  value={selectedDate}
-  onChange={setSelectedDate}
-  calendarSystem={calendarSystem}
-  onCalendarSystemChange={setCalendarSystem}
+  value={date}
+  onChange={setDate}
+  minimumDate={new Date()} // nothing before today
+  maximumDate={new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)} // up to one year ahead
+  disabledDates={(d) => d.getDay() === 0} // no Sundays (or pass an array of Dates)
 />
 ```
 
----
+### Theming
 
-## Advanced Usage
-
-### Min/Max Boundaries and Disabling Dates
+Every key is optional. Setting `primaryColor` alone also recolors the selected day, range ends, today marker, Today button and Confirm button.
 
 ```tsx
-<EthiopianDatePicker
-  value={selectedDate}
-  onChange={setSelectedDate}
-  // Disable dates before today
-  minimumDate={new Date()}
-  // Disable dates after 1 year from now
-  maximumDate={new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)}
-  // Disable Sundays
-  disabledDates={(date) => date.getDay() === 0}
-/>
-```
-
----
-
-### Custom Theming (Light & Dark Modes)
-
-Pass a custom `theme` object to customize colors and styling:
-
-```tsx
-// Dark Theme Example
 const darkTheme = {
-  backgroundColor: "#1F2937",
-  surfaceColor: "#374151",
-  textColor: "#F9FAFB",
-  mutedTextColor: "#9CA3AF",
-  headerTextColor: "#F9FAFB",
-  weekdayTextColor: "#9CA3AF",
   primaryColor: "#3B82F6",
-  selectedDayBackgroundColor: "#3B82F6",
-  selectedDayTextColor: "#FFFFFF",
-  todayTextColor: "#60A5FA",
-  todayBorderColor: "#3B82F6",
-  disabledTextColor: "#4B5563",
-  borderColor: "#374151",
-  borderRadius: 20,
+  backgroundColor: "#18181B",
+  surfaceColor: "#27272A",
+  textColor: "#FAFAFA",
+  headerTextColor: "#FAFAFA",
+  mutedTextColor: "#A1A1AA",
+  weekdayTextColor: "#A1A1AA",
+  rangeBackgroundColor: "#1E3A5F",
+  rangeTextColor: "#BFDBFE",
+  disabledTextColor: "#52525B",
+  borderColor: "#27272A",
 };
 
-<EthiopianDatePicker
-  theme={darkTheme}
-  value={selectedDate}
-  onChange={setSelectedDate}
-/>
+<EthiopianDatePicker theme={darkTheme} value={date} onChange={setDate} />;
 ```
 
----
+The same `theme` works for `<EthiopianTimePicker />`. See [all theme keys](#ethiopiandatepickertheme). Pass the theme from a constant or `useMemo` so it isn't recreated on every render.
 
-### Imperative Ref API
-
-You can control the picker imperatively using a `ref`:
+### Controlling the picker with a ref
 
 ```tsx
-import React, { useRef } from "react";
-import { View, Button } from "react-native";
-import { EthiopianDatePicker, EthiopianDatePickerRef } from "react-native-ethiopian-date-picker";
+import { EthiopianDatePicker, type EthiopianDatePickerRef } from "react-native-ethiopian-date-picker";
 
-export function RefExample() {
-  const pickerRef = useRef<EthiopianDatePickerRef>(null);
+const pickerRef = useRef<EthiopianDatePickerRef>(null);
 
-  return (
-    <View>
-      <Button title="Jump to Today" onPress={() => pickerRef.current?.goToToday?.()} />
-      <Button title="Open Dialog" onPress={() => pickerRef.current?.open?.()} />
-
-      <EthiopianDatePicker
-        ref={pickerRef}
-        mode="dialog"
-        defaultValue={new Date()}
-      />
-    </View>
-  );
-}
+<Button title="Open" onPress={() => pickerRef.current?.open?.()} />
+<Button title="Today" onPress={() => pickerRef.current?.goToToday?.()} />
+<EthiopianDatePicker ref={pickerRef} mode="dialog" defaultValue={new Date()} />;
 ```
 
----
+See [ref methods](#ref-methods) for the full list.
 
-### Date Formatting Utility (`formatEthiopianDate`)
-
-Format any standard JavaScript `Date` or `{ year, month, day }` Ethiopian date object:
+### Time picker
 
 ```tsx
-import { formatEthiopianDate } from "react-native-ethiopian-date-picker";
+import { EthiopianTimePicker, formatEthiopianTime, type EthiopianTime } from "react-native-ethiopian-date-picker";
 
-const date = new Date(2026, 8, 25); // September 25, 2026 -> 15 Meskerem 2019
+const [time, setTime] = useState<EthiopianTime>({ hours: 14, minutes: 30 });
+const [open, setOpen] = useState(false);
 
-// Built-in presets
-formatEthiopianDate(date); // "15 Meskerem 2019" (medium, default)
+<Text>{formatEthiopianTime(time, { locale: "am", useEthiopianConvention: true })}</Text> // "8:30 ከሰዓት"
+
+<EthiopianTimePicker
+  mode="dialog"
+  visible={open}
+  value={time}
+  useEthiopianConvention
+  locale="am"
+  onChange={(newTime) => {
+    setTime(newTime);
+    setOpen(false);
+  }}
+  onClose={() => setOpen(false)}
+/>;
+```
+
+- **Layout:** a large `HH : MM` display, a period bar (AM/PM, or ጠዋት/ከሰዓት/ማታ/ሌሊት) and one slider at a time. Tap the hours or minutes box to switch sliders. Drag (or tap the track) for big changes; use **−**/**+** for single steps.
+- **Minutes:** one-minute steps by default; `minuteInterval` snaps to 5, 10, 15 or 30.
+- **Hours:** run in time order — 12, 1 … 11 (or 00–23 with `is24Hour`) — so dragging right always moves later.
+- **Ethiopian time** (`useEthiopianConvention`): the day starts at sunrise, so 06:00 is 12 ሰዓት ጠዋት and 12:00 is 6 ሰዓት ከሰዓት. Selecting an hour picks the period it belongs to.
+- **Other layouts:** `pickerStyle="grid"` (tappable hour and minute chips) or `pickerStyle="stepper"` (up/down buttons).
+- `onChange` receives `{ hours, minutes }` in 24-hour time and a `Date` set to that time today.
+
+### Formatting dates and times
+
+```tsx
+import { formatEthiopianDate, formatEthiopianDateRange, formatEthiopianTime } from "react-native-ethiopian-date-picker";
+
+const date = new Date(2026, 8, 25); // 25 September 2026 = 15 Meskerem 2019
+
+formatEthiopianDate(date); // "15 Meskerem 2019"            (format: "medium", default)
 formatEthiopianDate(date, { format: "short" }); // "15/01/2019"
 formatEthiopianDate(date, { format: "long" }); // "Meskerem 15, 2019"
 formatEthiopianDate(date, { format: "full" }); // "Friday, Meskerem 15, 2019"
-
-// Amharic localization
-formatEthiopianDate(date, { locale: "am" }); // "15 መስከረም 2019"
 formatEthiopianDate(date, { locale: "am", format: "full" }); // "ዓርብ, መስከረም 15, 2019"
-
-// Custom pattern formatting
-formatEthiopianDate(date, { pattern: "DD/MM/YYYY" }); // "15/01/2019"
-formatEthiopianDate(date, { pattern: "dddd, MMMM D, YYYY" }); // "Friday, Meskerem 15, 2019"
 formatEthiopianDate(date, { pattern: "YYYY-MM-DD" }); // "2019-01-15"
+formatEthiopianDate({ year: 2019, month: 1, day: 15 }); // Ethiopian objects work too
+
+formatEthiopianDateRange({ startDate: date, endDate: new Date(2026, 9, 2) }, { locale: "am" });
+// "15 መስከረም 2019 – 22 መስከረም 2019"
+
+formatEthiopianTime({ hours: 14, minutes: 30 }); // "2:30 PM"
+formatEthiopianTime({ hours: 14, minutes: 30 }, { is24Hour: true }); // "14:30"
+formatEthiopianTime({ hours: 14, minutes: 30 }, { locale: "am", useEthiopianConvention: true }); // "8:30 ከሰዓት"
 ```
 
-#### Supported Pattern Tokens
-
-| Token | Output | Example |
+| Pattern token | Output | Example |
 | :--- | :--- | :--- |
-| `YYYY` | 4-digit Ethiopian year | `2019` |
-| `YY` | 2-digit Ethiopian year | `19` |
-| `MMMM` | Full Ethiopian month name | `Meskerem` / `መስከረም` |
-| `MMM` | Short Ethiopian month name | `Mes` / `መስ` |
-| `MM` | 2-digit month index (01–13) | `01` |
-| `M` | 1-or-2-digit month index (1–13) | `1` |
-| `DD` | 2-digit day of month (01–30) | `15` |
-| `D` | 1-or-2-digit day of month (1–30) | `15` |
-| `dddd` | Full weekday name | `Friday` / `ዓርብ` |
-| `ddd` | Short weekday name | `Fri` / `ዓር` |
+| `YYYY` / `YY` | Ethiopian year | `2019` / `19` |
+| `MMMM` / `MMM` | Month name, full / short | `Meskerem` / `Mes` (`መስከረም` / `መስ`) |
+| `MM` / `M` | Month number, padded / plain (1–13) | `01` / `1` |
+| `DD` / `D` | Day, padded / plain | `05` / `5` |
+| `dddd` / `ddd` | Weekday, full / short | `Friday` / `Fri` (`ዓርብ` / `ዓር`) |
 
----
+`formatEthiopianTime` options: `locale`, `is24Hour`, `useEthiopianConvention`, `includePeriod` (default `true`).
 
-### Headless Hook (`useEthiopianDatePicker`)
-
-If you need a custom UI layout (e.g. horizontal scroll picker, dropdown menu, custom wheel selector), use the headless hook:
-
-```tsx
-import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
-import { useEthiopianDatePicker, getEthiopianMonthName } from "react-native-ethiopian-date-picker";
-
-export function CustomPicker() {
-  const {
-    displayedYear,
-    displayedMonth,
-    selectedDate,
-    goToNextMonth,
-    goToPreviousMonth,
-    selectDay,
-    isDayDisabled,
-  } = useEthiopianDatePicker({
-    defaultValue: new Date(),
-    onChange: (d) => console.log("Selected:", d),
-  });
-
-  return (
-    <View>
-      {/* Custom Header */}
-      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-        <TouchableOpacity onPress={goToPreviousMonth}>
-          <Text>Prev</Text>
-        </TouchableOpacity>
-        <Text>
-          {getEthiopianMonthName(displayedMonth)} {displayedYear}
-        </Text>
-        <TouchableOpacity onPress={goToNextMonth}>
-          <Text>Next</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Render Custom Day Grid */}
-      {/* ... your custom UI */}
-    </View>
-  );
-}
-```
-
----
-
-### Direct Conversion & Calendar Mathematics
-
-Use the underlying arithmetic engine directly in your utilities, state management, or backend sync layers:
+### Converting dates
 
 ```tsx
 import {
@@ -398,187 +281,177 @@ import {
   getDaysInEthiopianMonth,
   isValidEthiopianDate,
   getEthiopianMonthGrid,
-  getAllEthiopianMonths,
-  getAllEthiopianWeekdays,
 } from "react-native-ethiopian-date-picker";
 
-// Gregorian Date -> Ethiopian Date
-const ethDate = toEthiopian(new Date(2026, 8, 25));
-// => { year: 2019, month: 1, day: 15 }
+toEthiopian(new Date(2026, 8, 25)); // { year: 2019, month: 1, day: 15 }
+toGregorian({ year: 2019, month: 1, day: 15 }); // Date: 25 September 2026, local midnight
 
-// Ethiopian Date -> JavaScript Date
-const gregDate = toGregorian({ year: 2019, month: 1, day: 15 });
-// => Date representing local midnight
+isEthiopianLeapYear(2019); // true  (year % 4 === 3, Pagumen has 6 days)
+getDaysInEthiopianMonth(2019, 13); // 6
+getDaysInEthiopianMonth(2018, 13); // 5
 
-// Leap Year calculation (Every 4 years, year % 4 === 3 in Ethiopian calendar)
-isEthiopianLeapYear(2019); // => true (Pagumen has 6 days)
-isEthiopianLeapYear(2018); // => false (Pagumen has 5 days)
+isValidEthiopianDate({ year: 2019, month: 13, day: 6 }); // true
+isValidEthiopianDate({ year: 2018, month: 13, day: 6 }); // false (2018 is not a leap year)
 
-// Month Length (Pagumen returns 5 or 6 depending on leap year)
-getDaysInEthiopianMonth(2019, 13); // => 6
-getDaysInEthiopianMonth(2018, 13); // => 5
-getDaysInEthiopianMonth(2019, 1);  // => 30
-
-// Date Validation
-isValidEthiopianDate(2019, 13, 6); // => true
-isValidEthiopianDate(2018, 13, 6); // => false (not a leap year)
-
-// Calendar Grid Matrix (including leading and trailing empty cells)
-const grid = getEthiopianMonthGrid(2019, 1);
+getEthiopianMonthGrid(2019, 1); // [null × 5, 1, 2, …, 30]: leading nulls put day 1 under its weekday (Friday; weeks start on Sunday)
 ```
 
----
+`toGregorian` throws on an invalid date; check with `isValidEthiopianDate` first when the input comes from users. Other helpers: `getEthiopianMonthName`, `getAllEthiopianMonths`, `getAllEthiopianWeekdays`, `isSameGregorianDay`, `isBeforeGregorianDay`, `isAfterGregorianDay`, `isBetweenGregorianDays`, `isToday`, and the low-level `gregorianToJdn`/`jdnToEthiopian`.
 
-### Ethiopian Time Picker (`<EthiopianTimePicker />`)
+### Headless hook
 
-The default slider layout shows the selected time in a large `HH : MM` display, a segmented period bar (AM/PM, or morning/afternoon/evening/night with `useEthiopianConvention`), and one slider at a time. Tap the hour or minute box in the display to switch between the hour slider and the minute slider. Drag the slider (or tap anywhere on its track) for large changes, and use the `−`/`+` buttons beside it for single steps. The minute slider moves in one-minute steps by default, so any minute can be chosen; pass `minuteInterval` to snap to 5, 10, 15 or 30 minutes. The hour slider runs in time order (12, 1, 2 … 11, or 00–23 when `is24Hour`), so dragging right always moves later. In Ethiopian mode it runs from 12 ሰዓት ጠዋት (06:00) to 11 ሰዓት ከሰዓት (17:00) during the day, or from 12 ሰዓት ማታ (18:00) to 11 ሰዓት ሌሊት (05:00) at night. Sliders are announced as adjustable controls, so screen-reader users can swipe up or down to change the value.
-
-Set `pickerStyle="grid"` for tappable hour and minute chips (one grid at a time, moving to minutes after an hour is picked), or `pickerStyle="stepper"` for up/down steppers.
-
-The picker supports standard 12-hour, 24-hour, and traditional Ethiopian 12-hour solar day cycle (where sunrise at 6:00 AM Gregorian is 12:00 morning in Ethiopian time):
+Build your own UI with `useEthiopianDatePicker`. It takes the same props as `<EthiopianDatePicker />` and returns the displayed month, the selection and actions.
 
 ```tsx
-import React, { useState } from "react";
-import { View, Text } from "react-native";
-import {
-  EthiopianTimePicker,
-  formatEthiopianTime,
-  type EthiopianTime,
-} from "react-native-ethiopian-date-picker";
+import { useEthiopianDatePicker, getEthiopianMonthName, getDaysInEthiopianMonth } from "react-native-ethiopian-date-picker";
 
-export function TimePickerExample() {
-  const [time, setTime] = useState<EthiopianTime>({ hours: 14, minutes: 30 });
+function CustomPicker() {
+  const { displayedYear, displayedMonth, goToNextMonth, goToPreviousMonth, selectDay, isDayDisabled } =
+    useEthiopianDatePicker({
+      calendarSystem: "EC", // the hook also defaults to Gregorian
+      defaultValue: new Date(),
+      onChange: (date) => console.log(date),
+    });
+
+  const days = getDaysInEthiopianMonth(displayedYear, displayedMonth);
 
   return (
-    <View style={{ padding: 20 }}>
-      {/* Formatted in Ethiopian solar time convention (e.g. 8:30 ከሰዓት) */}
-      <Text style={{ fontSize: 16, fontWeight: "600", marginBottom: 12 }}>
-        Selected: {formatEthiopianTime(time, { locale: "am", useEthiopianConvention: true })}
-      </Text>
-
-      {/* Bottom sheet with Ethiopian time convention */}
-      <EthiopianTimePicker
-        mode="bottomSheet"
-        visible={true}
-        value={time}
-        useEthiopianConvention={true}
-        locale="am"
-        onChange={(newTime) => setTime(newTime)}
-      />
+    <View>
+      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+        <Pressable onPress={goToPreviousMonth}><Text>‹</Text></Pressable>
+        <Text>{getEthiopianMonthName(displayedMonth)} {displayedYear}</Text>
+        <Pressable onPress={goToNextMonth}><Text>›</Text></Pressable>
+      </View>
+      {Array.from({ length: days }, (_, i) => i + 1).map((day) => (
+        <Pressable key={day} disabled={isDayDisabled(displayedYear, displayedMonth, day)} onPress={() => selectDay(day)}>
+          <Text>{day}</Text>
+        </Pressable>
+      ))}
     </View>
   );
 }
 ```
 
+`displayedYear`/`displayedMonth` and `selectDay` use the active calendar (`calendarSystem`); the selection is always a Gregorian `Date`.
+
 ---
 
-## API Reference
+## API reference
 
-### `<EthiopianDatePicker />` Props
+### `<EthiopianDatePicker />` props
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `selectionType` | `"single" \| "range"` | `"single"` | Single date picker or date range selection mode. |
-| `value` | `Date \| null` | `undefined` | Controlled Gregorian Date value (when `selectionType="single"`). |
-| `defaultValue` | `Date \| null` | `new Date()` | Initial Gregorian Date for uncontrolled single mode. |
-| `onChange` | `(date: Date) => void` | `undefined` | Callback fired when a single date is selected. |
-| `selectedRange` | `EthiopianDateRange \| null` | `undefined` | Controlled Gregorian date range (when `selectionType="range"`). |
-| `defaultSelectedRange` | `EthiopianDateRange \| null` | `{ startDate: null, endDate: null }` | Initial Gregorian date range for uncontrolled range mode. |
-| `onRangeChange` | `(range: EthiopianDateRange) => void` | `undefined` | Callback fired when a date range is selected/confirmed. |
-| `locale` | `"en" \| "am"` | `"en"` | Language locale for month names, weekdays, and buttons. |
-| `calendarSystem` | `"EC" \| "GC" \| "ethiopian" \| "gregorian"` | `"GC"` | Active calendar shown in the header and calendar grid. The header tabs can change it. |
-| `onCalendarSystemChange` | `(calendar: "EC" \| "GC") => void` | `undefined` | Called with `"EC"` or `"GC"` when the user selects a calendar tab. Use with `calendarSystem` for controlled state. |
-| `mode` | `"inline" \| "dialog" \| "bottomSheet"` | `"inline"` | How the picker is presented: embedded in your layout, a centered dialog, or a bottom sheet. `"modal"` and `"sheet"` still work as deprecated aliases. |
-| `defaultVisible` | `boolean` | `false` | Initial visibility of the dialog or bottom sheet when uncontrolled. |
-| `visible` | `boolean` | `undefined` | Controls visibility when `mode="dialog"` or `mode="bottomSheet"`. |
-| `onOpen` | `() => void` | `undefined` | Fired when the dialog or bottom sheet opens. |
-| `onClose` | `() => void` | `undefined` | Fired when the dialog or bottom sheet closes or is cancelled. |
-| `minimumDate` | `Date` | `undefined` | Minimum selectable Gregorian date. |
-| `maximumDate` | `Date` | `undefined` | Maximum selectable Gregorian date. |
-| `disabledDates` | `Date[] \| ((date: Date) => boolean)` | `undefined` | Specific dates or dynamic predicate to disable. |
-| `showTodayButton`| `boolean` | `false` | Whether to display the "Today" shortcut button. |
-| `showSecondaryDates` | `boolean` | `false` | Also show the same day in the other calendar under each day number (cells get slightly taller). |
-| `showSelectionHeader` | `boolean` | `true` | Show the selected date (in both calendars) at the top. When `false`, only the Gregorian/Ethiopian switch is shown there. |
-| `todayButtonText`| `string` | `"Today"` / `"ዛሬ"` | Custom label for the today button. |
-| `title` | `string` | `undefined` | Optional dialog/bottom sheet title. The title row is omitted when not provided. |
-| `confirmText` | `string` | `"Confirm"` / `"አረጋግጥ"` | Dialog/bottom sheet confirm button label. |
-| `cancelText` | `string` | `"Cancel"` / `"ይቅር"` | Dialog/bottom sheet cancel button label. |
-| `theme` | `EthiopianDatePickerTheme` | `defaultTheme` | Color and styling theme overrides. |
-| `minYear` | `number` | `1900` | Minimum year allowed in the month/year selector. |
-| `maxYear` | `number` | `2100` | Maximum year allowed in the month/year selector. |
-| `disabled` | `boolean` | `false` | Disables interaction across the entire picker. |
-| `style` | `ViewStyle` | `undefined` | Style overrides for the outer container. |
-| `testID` | `string` | `undefined` | Automation test ID prefix. |
+| `selectionType` | `"single" \| "range"` | `"single"` | Pick one date or a range. |
+| `value` | `Date \| null` | — | Selected date (controlled, single). |
+| `defaultValue` | `Date \| null` | today | Initial date when uncontrolled. |
+| `onChange` | `(date: Date) => void` | — | Called with the selected date (on **Confirm** in a dialog or bottom sheet). |
+| `selectedRange` | `EthiopianDateRange \| null` | — | Selected range (controlled). `{ startDate: Date \| null, endDate: Date \| null }`. |
+| `defaultSelectedRange` | `EthiopianDateRange \| null` | empty | Initial range when uncontrolled. |
+| `onRangeChange` | `(range: EthiopianDateRange) => void` | — | Called when the range changes (on **Confirm** in a dialog or bottom sheet). |
+| `calendarSystem` | `"GC" \| "EC" \| "gregorian" \| "ethiopian"` | `"GC"` | Calendar shown in the grid. Controlled when used with `onCalendarSystemChange`. |
+| `onCalendarSystemChange` | `(calendar: "EC" \| "GC") => void` | — | Called when the user switches calendars. |
+| `locale` | `"en" \| "am"` | `"en"` | Language for Ethiopian-calendar labels and buttons. |
+| `mode` | `"inline" \| "dialog" \| "bottomSheet"` | `"inline"` | Embedded, centered dialog, or bottom sheet. |
+| `visible` | `boolean` | — | Shows the dialog or bottom sheet (controlled). |
+| `defaultVisible` | `boolean` | `false` | Initial visibility when uncontrolled. |
+| `onOpen` / `onClose` | `() => void` | — | Called when the dialog or bottom sheet opens / closes or is cancelled. |
+| `minimumDate` / `maximumDate` | `Date` | — | Earliest / latest selectable date. |
+| `disabledDates` | `Date[] \| ((date: Date) => boolean)` | — | Dates that can't be selected. |
+| `showTodayButton` | `boolean` | `false` | Shows a **Today** button. |
+| `todayButtonText` | `string` | "Today" / "ዛሬ" | Today button label. |
+| `showSelectionHeader` | `boolean` | `true` | Shows the selected date in both calendars at the top. |
+| `showSecondaryDates` | `boolean` | `false` | Shows the other calendar's day under each day number. |
+| `title` | `string` | — | Dialog or bottom-sheet title. |
+| `confirmText` / `cancelText` | `string` | "Confirm" / "Cancel" (አረጋግጥ / ይቅር) | Dialog button labels (used in the Ethiopian calendar). |
+| `minYear` / `maxYear` | `number` | `1900` / `2100` | Year range in the month/year chooser. |
+| `theme` | `EthiopianDatePickerTheme` | — | Color overrides. |
+| `disabled` | `boolean` | `false` | Disables all interaction. |
+| `style` | `ViewStyle` | — | Style for the calendar container. |
+| `testID` | `string` | — | Prefix for test IDs (`<testID>-day-17`, `-next-month`, `-confirm-btn`, …). |
 
----
-
-### `<EthiopianTimePicker />` Props
+### `<EthiopianTimePicker />` props
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `value` | `Date \| EthiopianTime` | `undefined` | Controlled time value. |
-| `defaultValue` | `Date \| EthiopianTime` | `Current Time` | Initial uncontrolled time value. |
-| `onChange` | `(time: EthiopianTime, date: Date) => void` | `undefined` | Callback fired when time is changed/confirmed. |
-| `mode` | `"inline" \| "dialog" \| "bottomSheet"` | `"inline"` | How the picker is presented: inline, a centered dialog, or a bottom sheet. `"modal"` and `"sheet"` still work as deprecated aliases. |
-| `pickerStyle` | `"slider" \| "grid" \| "stepper"` | `"slider"` | Choose hour/minute sliders, a chip grid, or up/down steppers. `"clock"` is deprecated and renders the slider layout. |
-| `is24Hour` | `boolean` | `false` | Enables 24-hour time format (00:00 to 23:59). |
-| `useEthiopianConvention` | `boolean` | `false` | Traditional 12-hour solar day cycle starting at sunrise (~6 AM). |
-| `minuteInterval` | `number` | `1` (slider) / `5` (grid, stepper) | Minute step: 1, 5, 10, 15, or 30 minutes. |
-| `locale` | `"en" \| "am"` | `"en"` | Language locale for time period labels (ጠዋት, ከሰዓት, ማታ, ሌሊት). |
-| `visible` | `boolean` | `undefined` | Controls dialog/bottom sheet visibility. |
-| `defaultVisible` | `boolean` | `false` | Initial visibility state when uncontrolled. |
-| `onOpen` | `() => void` | `undefined` | Fired when the dialog or bottom sheet opens. |
-| `onClose` | `() => void` | `undefined` | Fired when the dialog or bottom sheet closes. |
-| `title` | `string` | `undefined` | Optional dialog/bottom sheet title; the heading is omitted when not provided. |
-| `confirmText` | `string` | `"Confirm"` / `"አረጋግጥ"` | Dialog/bottom sheet confirm button text. |
-| `cancelText` | `string` | `"Cancel"` / `"ይቅር"` | Dialog/bottom sheet cancel button text. |
-| `theme` | `EthiopianDatePickerTheme` | `defaultTheme` | Color and styling theme overrides. |
-| `disabled` | `boolean` | `false` | Disables user interaction. |
-| `testID` | `string` | `"eth-time-picker"` | Automation test ID prefix. |
+| `value` | `Date \| EthiopianTime \| null` | — | Selected time (controlled). `EthiopianTime` is `{ hours: 0–23, minutes: 0–59 }`. |
+| `defaultValue` | `Date \| EthiopianTime \| null` | now | Initial time when uncontrolled. |
+| `onChange` | `(time: EthiopianTime, date: Date) => void` | — | Called with the 24-hour time and a `Date` set to it (on **Confirm** in a dialog or bottom sheet). |
+| `mode` | `"inline" \| "dialog" \| "bottomSheet"` | `"inline"` | Embedded, centered dialog, or bottom sheet. |
+| `pickerStyle` | `"slider" \| "grid" \| "stepper"` | `"slider"` | Sliders, tappable chips, or up/down steppers. |
+| `is24Hour` | `boolean` | `false` | 24-hour time (no AM/PM). |
+| `useEthiopianConvention` | `boolean` | `false` | Ethiopian time: hours counted from sunrise, with ጠዋት/ከሰዓት/ማታ/ሌሊት periods. |
+| `minuteInterval` | `1 \| 5 \| 10 \| 15 \| 30` | `1` (slider), `5` (grid, stepper) | Minute step. |
+| `locale` | `"en" \| "am"` | `"en"` | Language for labels and periods. |
+| `visible` / `defaultVisible` | `boolean` | — / `false` | Dialog or bottom-sheet visibility (controlled / initial). |
+| `onOpen` / `onClose` | `() => void` | — | Called when the dialog or bottom sheet opens / closes. |
+| `title`, `confirmText`, `cancelText` | `string` | — / "Confirm" / "Cancel" | Dialog labels. |
+| `theme` | `EthiopianDatePickerTheme` | — | Color overrides (same keys as the date picker). |
+| `disabled` | `boolean` | `false` | Disables all interaction. |
+| `style` | `ViewStyle` | — | Style for the container. |
+| `testID` | `string` | `"eth-time-picker"` | Prefix for test IDs. |
 
----
+### Ref methods
+
+| Component | Method | Description |
+| :--- | :--- | :--- |
+| `EthiopianDatePicker` | `open()` / `close()` | Show / hide the dialog or bottom sheet. |
+| | `goToToday()` | Show and select today. |
+| | `goToDate(date)` | Show and select `date`. |
+| | `setRange(range)` | Set the selected range. |
+| `EthiopianTimePicker` | `open()` / `close()` | Show / hide the dialog or bottom sheet. |
+| | `setTime({ hours, minutes })` | Set the time. |
 
 ### `EthiopianDatePickerTheme`
 
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `primaryColor` | `string` | `"#01848a"` | Primary accent color for active items and buttons. |
-| `textColor` | `string` | `"#111827"` | Main text color for numbers and headers. |
-| `mutedTextColor` | `string` | `"#6B7280"` | Muted text color for secondary labels. |
-| `backgroundColor`| `string` | `"#FFFFFF"` | Background color for the calendar container. |
-| `surfaceColor` | `string` | `"#F3F4F6"` | Background for buttons and dropdown elements. |
-| `selectedDayBackgroundColor` | `string` | `"#01848a"` | Background for selected day bubble. |
-| `selectedDayTextColor` | `string` | `"#FFFFFF"` | Text color for selected day bubble. |
-| `rangeBackgroundColor` | `string` | `"#E6F3F4"` | Background for in-between days in a date range. |
-| `rangeTextColor` | `string` | `"#01565A"` | Text color for in-between days in a date range. |
-| `rangeStartEndBackgroundColor` | `string` | `"#01848a"` | Background for range start/end days. |
-| `rangeStartEndTextColor` | `string` | `"#FFFFFF"` | Text color for range start/end days. |
-| `todayTextColor` | `string` | `"#01848a"` | Text color for current day indicator in calendar grid. |
-| `todayBorderColor` | `string` | `"#01848a"` | Border color for current day indicator in calendar grid. |
-| `todayButtonTextColor` | `string` | `"#01848a"` | Text color for the Today shortcut button. |
-| `disabledTextColor` | `string` | `"#D1D5DB"` | Text color for disabled date cells. |
-| `disabledBackgroundColor` | `string` | `"transparent"`| Background for disabled date cells. |
-| `borderColor` | `string` | `"#E5E7EB"` | Color of the divider lines (under the weekday names, above the footer and dialog buttons). The calendar container itself has no border; pass `style={{ borderWidth: 1, borderColor: "…" }}` if you want one. |
-| `headerTextColor` | `string` | `"#111827"` | Text color for month & year header. |
-| `weekdayTextColor` | `string` | `"#6B7280"` | Text color for column weekday labels. |
-| `confirmButtonColor` | `string` | `"#01848a"` | Dialog/bottom sheet confirm button color. |
-| `cancelButtonColor` | `string` | `"#6B7280"` | Dialog/bottom sheet cancel button color. |
-| `borderRadius` | `number` | `16` | Border radius for container and cells. |
+All keys are optional. Keys marked † default to `primaryColor`.
+
+| Key | Default | Used for |
+| :--- | :--- | :--- |
+| `primaryColor` | `#01848a` | Accent: selected values, arrows, switches, buttons. |
+| `backgroundColor` | `#FFFFFF` | Picker background. |
+| `surfaceColor` | `#F3F4F6` | Switch tracks, buttons, month/year tiles. |
+| `textColor` | `#111827` | Day numbers and values. |
+| `headerTextColor` | `#111827` | Selected date and month title. |
+| `mutedTextColor` | `#6B7280` | Secondary text. |
+| `weekdayTextColor` | `#6B7280` | Weekday names. |
+| `selectedDayBackgroundColor` † / `selectedDayTextColor` | primary / `#FFFFFF` | Selected day. |
+| `rangeStartEndBackgroundColor` † / `rangeStartEndTextColor` | primary / `#FFFFFF` | First and last day of a range. |
+| `rangeBackgroundColor` / `rangeTextColor` | `#E6F3F4` / `#01565A` | Days inside a range. |
+| `todayTextColor` † / `todayBorderColor` † | primary | Today's date. |
+| `todayButtonTextColor` † | primary | Today button. |
+| `confirmButtonColor` † / `cancelButtonColor` | primary / `#6B7280` | Dialog buttons. |
+| `disabledTextColor` / `disabledBackgroundColor` | `#D1D5DB` / `transparent` | Unavailable days. |
+| `borderColor` | `#E5E7EB` | Divider lines. The calendar has no outer border; add one with `style`. |
+| `borderRadius` | `16` | Corner radius of the picker container. |
 
 ---
 
-## Ethiopian Calendar Overview
+## Upgrading from 1.x
 
-The Ethiopian calendar (Ge'ez: የኢትዮጵያ ዘመን አቆጣጠር) is a solar calendar:
-- **12 months** of exactly **30 days** each.
-- **1 Pagumen** (13th month) of **5 days** (or **6 days** in a leap year).
-- **Leap Year**: Occurs every 4 years without exception (when `year % 4 === 3`).
-- **New Year (Enkutatash)**: Falls on September 11 (or September 12 in the year preceding a Gregorian leap year).
-- **Year Difference**: Approximately 7 to 8 years behind the Gregorian calendar.
+Version 2 changes some defaults and names. Existing code keeps working, but check these:
 
-### Month Names
+| Change | What to do |
+| :--- | :--- |
+| The date picker opens in the **Gregorian** calendar. | Pass `calendarSystem="EC"` to start in the Ethiopian calendar (this also applies to `useEthiopianDatePicker`). |
+| `mode="modal"` → `"dialog"`, `mode="sheet"` → `"bottomSheet"`. | The old values still work but are deprecated. |
+| The time picker uses sliders; the clock dial is gone. | `pickerStyle="clock"` now shows the slider layout. Use `"grid"` or `"stepper"` for the other layouts. |
+| The time picker's minute step is 1 in the slider layout. | Pass `minuteInterval={5}` for 5-minute steps. |
+| Inline calendars have no outer border. | Add `style={{ borderWidth: 1, borderColor: "#E5E7EB" }}`. |
+| The calendar switch moved from `CalendarHeader` to the new selection header. | Only affects custom layouts built from `CalendarHeader`. |
+| Dialogs and bottom sheets fade in. | — |
 
-| # | English Name | Amharic (አማርኛ) | Days |
+---
+
+## Ethiopian calendar overview
+
+The Ethiopian calendar (የኢትዮጵያ ዘመን አቆጣጠር) has **12 months of 30 days** plus **Pagumen**, a 13th month of **5 days** (6 in a leap year).
+
+- **Leap years** occur every 4 years without exception (`year % 4 === 3`).
+- **New Year (Enkutatash)** is on 11 September, or 12 September in the year before a Gregorian leap year.
+- The year number is **7 or 8 years behind** the Gregorian year (8 between New Year and 31 December).
+
+| # | Month | አማርኛ | Days |
 | :-: | :--- | :--- | :-: |
 | 1 | Meskerem | መስከረም | 30 |
 | 2 | Tikimt | ጥቅምት | 30 |
@@ -598,19 +471,22 @@ The Ethiopian calendar (Ge'ez: የኢትዮጵያ ዘመን አቆጣጠር) is 
 
 ## Contributing
 
-Contributions, bug reports, and feature suggestions are very welcome!
+Bug reports, ideas and pull requests are welcome on [GitHub](https://github.com/kashumaku/react-native-ethiopian-date-picker) ([issues](https://github.com/kashumaku/react-native-ethiopian-date-picker/issues)).
 
-- **GitHub Repository**: [https://github.com/kashumaku/react-native-ethiopian-date-picker](https://github.com/kashumaku/react-native-ethiopian-date-picker)
-- **Issues & Discussions**: [https://github.com/kashumaku/react-native-ethiopian-date-picker/issues](https://github.com/kashumaku/react-native-ethiopian-date-picker/issues)
+```bash
+npm install
+npm test          # unit and component tests
+npm run typecheck
+npm run lint
+npm start         # demo app (Expo)
+```
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/my-feature`)
-3. Commit your changes (`git commit -m 'Add some feature'`)
-4. Push to the branch (`git push origin feature/my-feature`)
-5. Open a Pull Request
+1. Fork the repository and create a branch (`git checkout -b feature/my-feature`).
+2. Make your change with tests.
+3. Open a pull request.
 
 ---
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+MIT — see [LICENSE](LICENSE).
