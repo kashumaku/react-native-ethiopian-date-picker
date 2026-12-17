@@ -41,7 +41,7 @@ const darkTheme = {
 export default function App() {
   const [mode, setMode] = useState<Mode>("modal");
   const [locale, setLocale] = useState<EthiopianLocale>("am");
-  const [calendarSystem, setCalendarSystem] = useState<"EC" | "GC">("EC");
+  const [calendarSystem, setCalendarSystem] = useState<"EC" | "GC">("GC");
   const [isDark, setIsDark] = useState(false);
   const [activePicker, setActivePicker] = useState<PickerType>(null);
 

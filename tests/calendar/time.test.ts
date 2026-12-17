@@ -56,4 +56,22 @@ describe("Ethiopian Time Calculations", () => {
     expect(getTimePeriodName("evening", "am")).toBe("ማታ");
     expect(getTimePeriodName("night", "am")).toBe("ሌሊት");
   });
+
+  it("should invert gregorianToEthiopianTime exactly for every minute of the day", () => {
+    for (let h = 0; h < 24; h++) {
+      for (let m = 0; m < 60; m++) {
+        const eth = gregorianToEthiopianTime(h, m);
+        expect(ethiopianToGregorianTime(eth.hours, eth.minutes, eth.period)).toEqual({ hours: h, minutes: m });
+      }
+    }
+  });
+
+  it("should map Ethiopian period boundaries correctly", () => {
+    expect(ethiopianToGregorianTime(6, 0, "night").hours).toBe(0); // midnight
+    expect(ethiopianToGregorianTime(12, 0, "morning").hours).toBe(6);
+    expect(ethiopianToGregorianTime(6, 0, "afternoon").hours).toBe(12); // noon
+    expect(ethiopianToGregorianTime(11, 0, "afternoon").hours).toBe(17);
+    expect(ethiopianToGregorianTime(12, 0, "evening").hours).toBe(18);
+    expect(ethiopianToGregorianTime(5, 0, "evening").hours).toBe(23);
+  });
 });

@@ -30,34 +30,28 @@ export function gregorianToEthiopianTime(hours: number, minutes: number): {
   };
 }
 
+/** First Gregorian hour (24h) of each Ethiopian time period; each period spans six hours. */
+const PERIOD_START_HOUR: Record<EthiopianTimePeriod, number> = {
+  night: 0, // 6–11 ሰዓት ሌሊት   = 00:00–05:59
+  morning: 6, // 12, 1–5 ሰዓት ጠዋት = 06:00–11:59
+  afternoon: 12, // 6–11 ሰዓት ከሰዓት = 12:00–17:59
+  evening: 18, // 12, 1–5 ሰዓት ማታ  = 18:00–23:59
+};
+
 /**
  * Converts an Ethiopian 12-hour solar cycle hour and period back to Gregorian 24-hour time.
+ * Exact inverse of {@link gregorianToEthiopianTime} (e.g. 6 afternoon -> 12:00, 6 night -> 00:00).
+ * An hour that doesn't occur in the given period keeps its position within that period
+ * (e.g. 3 afternoon -> 15:00), so the result always lies inside the requested period.
  */
 export function ethiopianToGregorianTime(
   hours: number,
   minutes: number,
   period: EthiopianTimePeriod,
 ): EthiopianTime {
-  const h = hours % 12;
-  let gregHours: number;
-
-  switch (period) {
-    case "morning":
-      gregHours = h + 6;
-      break;
-    case "afternoon":
-      gregHours = h + 12;
-      break;
-    case "evening":
-      gregHours = h + 18;
-      break;
-    case "night":
-      gregHours = h;
-      break;
-  }
-
+  const offsetInPeriod = ((hours % 6) + 6) % 6;
   return {
-    hours: (gregHours + 24) % 24,
+    hours: (PERIOD_START_HOUR[period] ?? 0) + offsetInPeriod,
     minutes,
   };
 }

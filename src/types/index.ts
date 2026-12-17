@@ -136,7 +136,7 @@ export type EthiopianDatePickerProps = {
    */
   locale?: EthiopianLocale;
 
-  /** Calendar displayed by the picker. Accepts EC/GC or ethiopian/gregorian; defaults to EC. */
+  /** Calendar displayed by the picker. Accepts EC/GC or ethiopian/gregorian; defaults to GC. */
   calendarSystem?: CalendarSystem;
 
   /** Called with EC or GC when the user changes the displayed calendar from the header tabs. */

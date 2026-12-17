@@ -2,7 +2,7 @@ import type { EthiopianMonth, EthiopianWeekday } from "../types";
 
 /**
  * Julian Day Number (JDN) of the Ethiopian calendar epoch (1 Meskerem 1 EC).
- * Corresponding to August 27, 8 AD (Julian proleptic) / August 29, 8 AD (Julian).
+ * Corresponds to August 29, 8 AD (Julian calendar) = August 27, 8 AD (proleptic Gregorian).
  */
 export const ETHIOPIAN_EPOCH = 1724221;
 

@@ -250,4 +250,26 @@ describe("EthiopianTimePicker Component", () => {
       ref.current?.open?.();
     });
   });
+
+  it("should keep the Ethiopian afternoon period when tapping an afternoon hour", () => {
+    const handleChange = jest.fn();
+    let tree: any;
+    act(() => {
+      tree = ReactTestRenderer.create(
+        <EthiopianTimePicker
+          defaultValue={{ hours: 14, minutes: 0 }} // 8 ሰዓት ከሰዓት
+          useEthiopianConvention
+          onChange={handleChange}
+          testID="eth-time"
+        />,
+      );
+    });
+    const root = tree.root;
+    act(() => {
+      root.findByProps({ testID: "eth-time-hour-9" }).props.onPress();
+    });
+    // 9 ሰዓት ከሰዓት = 15:00, not 21:00
+    expect(handleChange).toHaveBeenLastCalledWith({ hours: 15, minutes: 0 }, expect.any(Date));
+    expect(root.findByProps({ testID: "eth-time-period-afternoon" }).props.accessibilityState.selected).toBe(true);
+  });
 });

@@ -11,7 +11,7 @@ describe("EthiopianDatePicker Range Picker Mode", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker
+        <EthiopianDatePicker calendarSystem="EC"
           selectionType="range"
           selectedRange={{ startDate: sampleStart, endDate: sampleEnd }}
           testID="eth-picker"
@@ -36,7 +36,7 @@ describe("EthiopianDatePicker Range Picker Mode", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker
+        <EthiopianDatePicker calendarSystem="EC"
           selectionType="range"
           defaultValue={new Date(2026, 8, 25)}
           onRangeChange={handleRangeChange}
@@ -75,7 +75,7 @@ describe("EthiopianDatePicker Range Picker Mode", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker
+        <EthiopianDatePicker calendarSystem="EC"
           selectionType="range"
           defaultValue={new Date(2026, 8, 25)}
           onRangeChange={handleRangeChange}
@@ -108,7 +108,7 @@ describe("EthiopianDatePicker Range Picker Mode", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker
+        <EthiopianDatePicker calendarSystem="EC"
           selectionType="range"
           defaultSelectedRange={{ startDate: sampleStart, endDate: sampleEnd }}
           onRangeChange={handleRangeChange}
@@ -137,7 +137,7 @@ describe("EthiopianDatePicker Range Picker Mode", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker
+        <EthiopianDatePicker calendarSystem="EC"
           mode="modal"
           visible={true}
           selectionType="range"
@@ -184,7 +184,7 @@ describe("EthiopianDatePicker Range Picker Mode", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker
+        <EthiopianDatePicker calendarSystem="EC"
           mode="modal"
           visible={true}
           selectionType="range"
@@ -220,7 +220,7 @@ describe("EthiopianDatePicker Range Picker Mode", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker
+        <EthiopianDatePicker calendarSystem="EC"
           ref={ref}
           selectionType="range"
           onRangeChange={handleRangeChange}
@@ -245,7 +245,7 @@ describe("EthiopianDatePicker Range Picker Mode", () => {
     let tree: any;
     act(() => {
       tree = ReactTestRenderer.create(
-        <EthiopianDatePicker
+        <EthiopianDatePicker calendarSystem="EC"
           mode="sheet"
           visible={true}
           selectionType="range"

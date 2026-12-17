@@ -12,7 +12,7 @@ describe("parent re-renders and controlled props", () => {
     const ts = new Date(2026, 8, 25).getTime(); // 15 Meskerem 2019
     let tree: any;
     // Parent creates a new Date instance on every render (common pattern).
-    const render = () => <EthiopianDatePicker value={new Date(ts)} testID="eth-picker" />;
+    const render = () => <EthiopianDatePicker calendarSystem="EC" value={new Date(ts)} testID="eth-picker" />;
     act(() => {
       tree = ReactTestRenderer.create(render());
     });
@@ -35,7 +35,7 @@ describe("parent re-renders and controlled props", () => {
         endDate: null,
       });
       return (
-        <EthiopianDatePicker
+        <EthiopianDatePicker calendarSystem="EC"
           selectionType="range"
           selectedRange={{ startDate: range.startDate, endDate: range.endDate }}
           onRangeChange={setRange}
@@ -62,7 +62,7 @@ describe("parent re-renders and controlled props", () => {
     expect(() => {
       act(() => {
         ReactTestRenderer.create(
-          <EthiopianDatePicker value={new Date("nope")} testID="eth-picker" />,
+          <EthiopianDatePicker calendarSystem="EC" value={new Date("nope")} testID="eth-picker" />,
         );
       });
     }).not.toThrow();

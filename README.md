@@ -207,10 +207,10 @@ Simply pass `locale="am"`:
 
 ### Gregorian and Ethiopian calendar tabs
 
-The picker starts in Ethiopian mode (`"EC"`) and includes full-width header tabs for switching between calendars. `calendarSystem` accepts `"EC"`/`"GC"` and the descriptive aliases `"ethiopian"`/`"gregorian"`. Gregorian mode uses English calendar labels and default modal actions (`Cancel` and `Confirm`) regardless of the `locale` setting. The selected value and callbacks remain JavaScript `Date` objects in either mode. In the demo form, the `GC`/`EC` control in each date input switches both date pickers and reformats the displayed date or range in the selected calendar. To control the picker tab, pass `calendarSystem` and update it in `onCalendarSystemChange`:
+The picker starts in Gregorian mode (`"GC"`) and includes full-width header tabs for switching between calendars. `calendarSystem` accepts `"EC"`/`"GC"` and the descriptive aliases `"ethiopian"`/`"gregorian"`. Gregorian mode uses English calendar labels and default modal actions (`Cancel` and `Confirm`) regardless of the `locale` setting. The selected value and callbacks remain JavaScript `Date` objects in either mode. In the demo form, the `GC`/`EC` control in each date input switches both date pickers and reformats the displayed date or range in the selected calendar. To control the picker tab, pass `calendarSystem` and update it in `onCalendarSystemChange`:
 
 ```tsx
-const [calendarSystem, setCalendarSystem] = useState<"EC" | "GC">("EC");
+const [calendarSystem, setCalendarSystem] = useState<"EC" | "GC">("GC");
 
 <EthiopianDatePicker
   value={selectedDate}
@@ -489,7 +489,7 @@ export function TimePickerExample() {
 | `defaultSelectedRange` | `EthiopianDateRange \| null` | `{ startDate: null, endDate: null }` | Initial Gregorian date range for uncontrolled range mode. |
 | `onRangeChange` | `(range: EthiopianDateRange) => void` | `undefined` | Callback fired when a date range is selected/confirmed. |
 | `locale` | `"en" \| "am"` | `"en"` | Language locale for month names, weekdays, and buttons. |
-| `calendarSystem` | `"EC" \| "GC" \| "ethiopian" \| "gregorian"` | `"EC"` | Active calendar shown in the header and calendar grid. The header tabs can change it. |
+| `calendarSystem` | `"EC" \| "GC" \| "ethiopian" \| "gregorian"` | `"GC"` | Active calendar shown in the header and calendar grid. The header tabs can change it. |
 | `onCalendarSystemChange` | `(calendar: "EC" \| "GC") => void` | `undefined` | Called with `"EC"` or `"GC"` when the user selects a calendar tab. Use with `calendarSystem` for controlled state. |
 | `mode` | `"inline" \| "modal" \| "sheet"` | `"inline"` | Display mode: embedded in page, center modal dialog, or bottom sheet. |
 | `defaultVisible` | `boolean` | `false` | Initial visibility state for modal/sheet mode when uncontrolled. |
